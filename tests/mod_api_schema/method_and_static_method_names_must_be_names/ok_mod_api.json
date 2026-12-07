@@ -1,0 +1,17 @@
+{
+	"classes": {
+		"Math": {
+			"description": "Foo",
+			"methods": {
+				"to_degrees": {
+					"description": "Foo"
+				}
+			},
+			"static_methods": {
+				"from_radians": {
+					"description": "Foo"
+				}
+			}
+		}
+	}
+}

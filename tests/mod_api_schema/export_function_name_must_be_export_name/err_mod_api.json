@@ -1,0 +1,13 @@
+{
+	"entities": {
+		"A": {
+			"description": "Foo",
+			"export_functions": [
+				{
+					"name": "Run",
+					"description": "Foo"
+				}
+			]
+		}
+	}
+}

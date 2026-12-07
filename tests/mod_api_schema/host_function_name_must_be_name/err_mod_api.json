@@ -1,0 +1,7 @@
+{
+	"host_functions": {
+		"toDegrees": {
+			"description": "Foo"
+		}
+	}
+}

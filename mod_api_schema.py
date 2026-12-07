@@ -1,6 +1,7 @@
 import glob
 import json
 import os
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -38,6 +39,9 @@ EXPLICIT_RULES: Dict[str, Rule] = {
 
 # This case is not valid JSON at all, so no jsonschema keyword is expected.
 JSON_DECODE_CASE = "mod_api_must_be_valid_json"
+
+# jsonschema reports a missing property as "'name' is a required property".
+REQUIRED_PROPERTY = re.compile(r"'([^']+)' is a required property")
 
 PathPart = Union[str, int]
 JsonPath = List[PathPart]
@@ -105,40 +109,94 @@ def json_kind(value: Any) -> str:
     return "object"
 
 
+def collect_subtree_paths(value: object, path: JsonPath, differences: List[JsonPath]) -> None:
+    """Record a subtree that exists on only one side, down to its leaves."""
+    differences.append(path)
+    if isinstance(value, dict):
+        value_dict = cast(Dict[str, Any], value)
+        for key in sorted(value_dict.keys()):
+            collect_subtree_paths(value_dict[key], path + [key], differences)
+    elif isinstance(value, list):
+        value_list = cast(List[Any], value)
+        for index, item in enumerate(value_list):
+            collect_subtree_paths(item, path + [index], differences)
+
+
 def collect_differences(
     ok_value: object,
     err_value: object,
     path: JsonPath,
     differences: List[JsonPath],
+    one_sided: List[JsonPath],
 ) -> None:
     """Record every path at which the two loaded trees differ.
 
     A changed value, a changed type and a missing or added key all count. A
-    missing key is recorded at the key itself, so an error about its parent
-    still has that key as a descendant.
+    subtree that exists on only one side has no counterpart to compare its
+    children against, so it is recorded down to its leaves and its container is
+    remembered in `one_sided`.
     """
     if isinstance(ok_value, dict) and isinstance(err_value, dict):
         ok_dict = cast(Dict[str, Any], ok_value)
         err_dict = cast(Dict[str, Any], err_value)
         for key in sorted(set(ok_dict.keys()) | set(err_dict.keys())):
             if key not in ok_dict or key not in err_dict:
-                differences.append(path + [key])
+                container = path + [key]
+                one_sided.append(container)
+                subtree = err_dict[key] if key in err_dict else ok_dict[key]
+                collect_subtree_paths(subtree, container, differences)
             else:
-                collect_differences(ok_dict[key], err_dict[key], path + [key], differences)
+                collect_differences(
+                    ok_dict[key], err_dict[key], path + [key], differences, one_sided
+                )
     elif isinstance(ok_value, list) and isinstance(err_value, list):
         ok_list = cast(List[Any], ok_value)
         err_list = cast(List[Any], err_value)
         for index in range(max(len(ok_list), len(err_list))):
             if index >= len(ok_list) or index >= len(err_list):
-                differences.append(path + [index])
+                container = path + [index]
+                one_sided.append(container)
+                subtree = err_list[index] if index < len(err_list) else ok_list[index]
+                collect_subtree_paths(subtree, container, differences)
             else:
-                collect_differences(ok_list[index], err_list[index], path + [index], differences)
+                collect_differences(
+                    ok_list[index], err_list[index], path + [index], differences, one_sided
+                )
     elif json_kind(ok_value) != json_kind(err_value) or ok_value != err_value:
         differences.append(path)
 
 
 def is_prefix(prefix: Sequence[PathPart], path: Sequence[PathPart]) -> bool:
     return len(prefix) <= len(path) and list(path[: len(prefix)]) == list(prefix)
+
+
+def difference_is_covered(
+    difference: JsonPath,
+    error_paths: Sequence[JsonPath],
+    one_sided: Sequence[JsonPath],
+) -> bool:
+    """Say whether an error explains a difference.
+
+    An error at or above the difference explains it. A subtree that exists on
+    only one side has nothing to compare against, so an error anywhere inside
+    that subtree explains the whole subtree, its container included.
+    """
+    if any(is_prefix(error_path, difference) for error_path in error_paths):
+        return True
+    for container in one_sided:
+        if is_prefix(container, difference) and any(
+            is_prefix(container, error_path) for error_path in error_paths
+        ):
+            return True
+    return False
+
+
+def required_property(error: ValidationError) -> Optional[str]:
+    """Return the property a `required` error names, from its message."""
+    match = REQUIRED_PROPERTY.search(error.message)
+    if match is None:
+        return None
+    return match.group(1)
 
 
 class CaseOutcome:
@@ -212,8 +270,33 @@ def check_case(case_dir: Path, schema: Dict[str, Any]) -> CaseOutcome:
         )
         return outcome
 
-    # The failed rule must be one this case actually exercises, so an err file
-    # that fails somewhere unrelated to what it changes does not pass either.
+    # jsonschema reports a `required` error at the containing object, so the
+    # case name has to say which sibling is missing. Otherwise any missing
+    # property under that object would satisfy a `_must_be_present` case.
+    if expected_keyword == "required":
+        case_words = set(case_name.split("_"))
+        for error in errors:
+            property_name = required_property(error)
+            if property_name is None or property_name not in cast(
+                Sequence[str], error.validator_value
+            ):
+                outcome.failures.append(
+                    f"{case_name}: could not read which property the required error at "
+                    f"{format_path(list(error.absolute_path))} is about: {error.message}"
+                )
+                return outcome
+            if property_name not in case_words:
+                outcome.failures.append(
+                    f"{case_name}: the required error at "
+                    f"{format_path(list(error.absolute_path))} names property "
+                    f"{property_name!r}, which is not one of the case name's words: "
+                    f"{', '.join(sorted(case_words))}"
+                )
+                return outcome
+
+    # Every edit the err file carries must be explained by an error, so an err
+    # file that collects an unrelated change does not pass on the strength of
+    # its one intended failure.
     try:
         ok_data = json.loads(ok_file.read_text(encoding="utf-8"))
     except (OSError, JSONDecodeError) as error:
@@ -223,20 +306,22 @@ def check_case(case_dir: Path, schema: Dict[str, Any]) -> CaseOutcome:
         return outcome
 
     differences: List[JsonPath] = []
-    collect_differences(ok_data, err_data, [], differences)
+    one_sided: List[JsonPath] = []
+    collect_differences(ok_data, err_data, [], differences, one_sided)
     if not differences:
         outcome.failures.append(
             f"{case_name}: err_mod_api.json is identical to ok_mod_api.json"
         )
         return outcome
 
-    for error in errors:
-        error_path = list(error.absolute_path)
-        if not any(is_prefix(error_path, difference) for difference in differences):
+    error_paths = [list(error.absolute_path) for error in errors]
+    for difference in differences:
+        if not difference_is_covered(difference, error_paths, one_sided):
             outcome.failures.append(
-                f"{case_name}: the {error.validator} error at {format_path(error_path)} "
-                f"is not where the err file differs from the ok file "
-                f"({format_differences(differences)})"
+                f"{case_name}: the err file differs at {format_path(difference)}, but no "
+                f"error is at or above it (errors: "
+                f"{', '.join(format_path(path) for path in error_paths)}; "
+                f"{format_differences(differences)})"
             )
             return outcome
 
@@ -247,39 +332,67 @@ def check_case(case_dir: Path, schema: Dict[str, Any]) -> CaseOutcome:
 
 
 def self_check(schema: Dict[str, Any]) -> None:
-    """Prove check_case rejects a file that breaks a different rule than its name.
+    """Prove check_case rejects two cases that would otherwise pass.
 
-    Without this, the assertion could rot into the old "any rejection counts".
-    The temporary tree lives under tempfile, so nothing in the repository changes.
+    The first arm's err file fails `required` while its name promises `pattern`.
+    The second is `parameter_type_must_be_present` with the wrong property
+    missing, which only the required-property check rejects. The temporary tree
+    lives under tempfile, so nothing in the repository changes.
     """
-    case_name = "class_name_must_be_type_name"
-    with tempfile.TemporaryDirectory(prefix="grug-tests-schema-self-check-") as tmp_dir:
-        case_dir = Path(tmp_dir) / case_name
-        case_dir.mkdir()
-        (case_dir / "ok_mod_api.json").write_text(
-            json.dumps({"classes": {"Test": {"description": "Foo"}}}),
-            encoding="utf-8",
-        )
-        # A missing `description` fails `required`, while the case name
-        # promises a `pattern` failure.
-        (case_dir / "err_mod_api.json").write_text(
-            json.dumps({"classes": {"Test": {}}}),
-            encoding="utf-8",
-        )
-        outcome = check_case(case_dir, schema)
+    arms: Tuple[Tuple[str, Dict[str, Any], Dict[str, Any], Tuple[str, ...]], ...] = (
+        (
+            "class_name_must_be_type_name",
+            {"classes": {"Test": {"description": "Foo"}}},
+            {"classes": {"Test": {}}},
+            ("pattern", "required"),
+        ),
+        (
+            "parameter_type_must_be_present",
+            {
+                "host_functions": {
+                    "test": {
+                        "description": "Foo",
+                        "parameters": [
+                            {"name": "input", "type": {"name": "string"}}
+                        ],
+                    }
+                }
+            },
+            {
+                "host_functions": {
+                    "test": {
+                        "description": "Foo",
+                        "parameters": [{"type": {"name": "string"}}],
+                    }
+                }
+            },
+            ("required", "'name'", "type"),
+        ),
+    )
 
-    if not outcome.failures:
-        print(
-            "FAIL: the self-check passed a case whose err file breaks `required` "
-            f"while `{case_name}` promises `pattern`."
-        )
-        sys.exit(1)
-    if not any("required" in failure and "pattern" in failure for failure in outcome.failures):
-        print("FAIL: the self-check rejected the mislabeled case for the wrong reason.")
-        for failure in outcome.failures:
-            print(f"  {failure}")
-        sys.exit(1)
-    print("SUCCESS: the self-check rejected an err file that failed the wrong rule.")
+    for case_name, ok_data, err_data, reasons in arms:
+        with tempfile.TemporaryDirectory(prefix="grug-tests-schema-self-check-") as tmp_dir:
+            case_dir = Path(tmp_dir) / case_name
+            case_dir.mkdir()
+            (case_dir / "ok_mod_api.json").write_text(
+                json.dumps(ok_data), encoding="utf-8"
+            )
+            (case_dir / "err_mod_api.json").write_text(
+                json.dumps(err_data), encoding="utf-8"
+            )
+            outcome = check_case(case_dir, schema)
+
+        if not outcome.failures:
+            print(f"FAIL: the self-check passed the mislabeled `{case_name}` case.")
+            sys.exit(1)
+        if not any(
+            all(reason in failure for reason in reasons) for failure in outcome.failures
+        ):
+            print(f"FAIL: the self-check rejected `{case_name}` for the wrong reason.")
+            for failure in outcome.failures:
+                print(f"  {failure}")
+            sys.exit(1)
+        print(f"SUCCESS: the self-check rejected `{case_name}` for the expected reason.")
 
 
 def main():

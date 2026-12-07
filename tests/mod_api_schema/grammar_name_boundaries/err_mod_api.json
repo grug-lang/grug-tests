@@ -1,6 +1,37 @@
 {
 	"classes": {
 		"Math_2": {
+			"description": "Foo",
+			"methods": {
+				"math2": {
+					"description": "Foo"
+				}
+			},
+			"static_methods": {
+				"math_2": {
+					"description": "Foo"
+				}
+			}
+		}
+	},
+	"entities": {
+		"E2": {
+			"description": "Foo",
+			"export_functions": [
+				{
+					"name": "run_2",
+					"description": "Foo"
+				}
+			],
+			"methods": {
+				"m2": {
+					"description": "Foo"
+				}
+			}
+		}
+	},
+	"host_functions": {
+		"math2": {
 			"description": "Foo"
 		}
 	}

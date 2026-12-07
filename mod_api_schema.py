@@ -2,6 +2,7 @@ import glob
 import json
 import os
 import sys
+from pathlib import Path
 
 from jsonschema import ValidationError, validate
 from json.decoder import JSONDecodeError
@@ -18,6 +19,15 @@ def main():
         sys.exit(1)
 
     schema = load_json("mod_api_schema.json")
+
+    # Each case directory is one rule, with a file that must pass and one that must fail.
+    # The two globs below find whichever side exists, so without this check a directory
+    # that lost one side would quietly keep testing only the other.
+    for case_dir in sorted(p for p in Path("tests/mod_api_schema").iterdir() if p.is_dir()):
+        for name in ("ok_mod_api.json", "err_mod_api.json"):
+            if not (case_dir / name).is_file():
+                print(f"FAIL: {case_dir} is missing {name}.")
+                sys.exit(1)
 
     # Validate the root mod_api.json
     try:

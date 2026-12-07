@@ -1075,6 +1075,11 @@ static void call_export_fn(struct grug_state* grug_state, struct grug_entity_id*
 	} else if (starts_with(path, "reloading_empty_file/input-D.grug")) {
 		CALL(grug_state, initialize, grug_number(1.0));
 		update_called = false;
+	} else if (starts_with(path, "mode/game_fn_error/")) {
+		// The host function reports the error in both modes. This host runs no
+		// grug code, so it cannot show the unwinding difference, and the test
+		// makes no assertion that depends on it.
+		CALL_ARGLESS(grug_state, cause_game_fn_error);
 	} else {
 		FATAL("Error: add an elif for path '%s'\n", path);
 	}

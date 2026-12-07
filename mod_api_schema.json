@@ -8,6 +8,9 @@
         },
         "entities": {
             "type": "object",
+            "propertyNames": {
+                "pattern": "^[A-Z][a-zA-Z0-9]*$"
+            },
             "additionalProperties": {
                 "type": "object",
                 "required": [
@@ -35,7 +38,8 @@
                             "additionalProperties": false,
                             "properties": {
                                 "name": {
-                                    "type": "string"
+                                    "type": "string",
+                                    "pattern": "^[a-z0-9_]+$"
                                 },
                                 "description": {
                                     "type": "string"
@@ -51,6 +55,9 @@
         },
         "classes": {
             "type": "object",
+            "propertyNames": {
+                "pattern": "^[A-Z][a-zA-Z0-9]*$"
+            },
             "additionalProperties": {
                 "type": "object",
                 "required": [
@@ -75,6 +82,9 @@
         },
         "host_functions": {
             "type": "object",
+            "propertyNames": {
+                "pattern": "^[a-z][a-z0-9_]*$"
+            },
             "additionalProperties": {
                 "type": "object",
                 "required": [
@@ -165,6 +175,9 @@
         },
         "functionsObject": {
             "type": "object",
+            "propertyNames": {
+                "pattern": "^[a-z][a-z0-9_]*$"
+            },
             "additionalProperties": {
                 "type": "object",
                 "required": [

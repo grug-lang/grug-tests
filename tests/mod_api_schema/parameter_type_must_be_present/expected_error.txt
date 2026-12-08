@@ -1,0 +1,1 @@
+host_functions/test/parameters/0: 'type' is a required property

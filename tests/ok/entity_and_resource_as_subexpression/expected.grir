@@ -19,4 +19,4 @@ L2:
 L3:
     t6: bool = false
 L4:
-    call initialize_bool(t6)
+    initialize_bool(t6)

@@ -1,4 +1,4 @@
 export a()
     t1: number = 42 @2:5
     t2: number = neg t1
-    call initialize(t2)
+    initialize(t2)

@@ -3,4 +3,4 @@ member opponent: id = t1 @1:1
 
 export a()
     t1: id = opponent @4:5
-    call set_opponent(t1)
+    set_opponent(t1)

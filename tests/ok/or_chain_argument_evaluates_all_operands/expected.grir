@@ -28,4 +28,4 @@ L4:
     t15: number = 7
     t16: number = 8
     t17: string = "foo"
-    call mega(t1, t2, t6, t8, t9, t10, t11, t12, t13, t14, t15, t16, me, t17)
+    mega(t1, t2, t6, t8, t9, t10, t11, t12, t13, t14, t15, t16, me, t17)

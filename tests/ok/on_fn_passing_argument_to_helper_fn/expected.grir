@@ -1,6 +1,6 @@
 export a()
     t1: number = 42 @2:5
-    call _foo(t1)
+    _foo(t1)
 
 helper _foo(n: number)
-    call initialize(n) @6:5
+    initialize(n) @6:5

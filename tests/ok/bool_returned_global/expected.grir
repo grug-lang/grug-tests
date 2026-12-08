@@ -5,4 +5,4 @@ export a()
     t1: bool = get_false() @4:20
     getting_down = t1 @4:5
     t2: bool = getting_down @5:5
-    call set_is_happy(t2)
+    set_is_happy(t2)

@@ -3,4 +3,4 @@ export a()
     t2: string = "bar"
     t3: string = "bar"
     t4: string = "baz"
-    call talk(t1, t2, t3, t4)
+    talk(t1, t2, t3, t4)

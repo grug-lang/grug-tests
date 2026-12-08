@@ -1,8 +1,8 @@
 export a()
-    call nothing() @2:5
+    nothing() @2:5
     t1: number = magic() @3:5
     t2: number = 42 @4:5
-    call initialize(t2)
+    initialize(t2)
     t3: number = 69 @5:5
     t4: number = identity[number](t3)
     t5: number = 1337 @6:5

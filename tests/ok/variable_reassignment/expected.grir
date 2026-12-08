@@ -3,4 +3,4 @@ export a()
     local foo: number = t1
     t2: number = 69 @4:5
     foo = t2
-    call initialize(foo) @6:5
+    initialize(foo) @6:5

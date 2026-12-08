@@ -1,8 +1,8 @@
 export a()
-    call _foo() @2:5
+    _foo() @2:5
 
 helper _foo()
-    call _bar() @6:5
+    _bar() @6:5
 
 helper _bar()
-    call nothing() @10:5
+    nothing() @10:5

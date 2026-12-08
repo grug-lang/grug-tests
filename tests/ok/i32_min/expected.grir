@@ -3,4 +3,4 @@ export a()
     t2: number = neg t1
     t3: number = 1
     t4: number = sub t2 t3
-    call initialize(t4)
+    initialize(t4)

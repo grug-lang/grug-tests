@@ -1,4 +1,4 @@
 export a()
-    call nothing() @2:5
+    nothing() @2:5
     t1: number = 42 @3:5
-    call initialize(t1)
+    initialize(t1)

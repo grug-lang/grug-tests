@@ -1,4 +1,4 @@
 export a()
     t1: bool = get_false() @2:26
     local getting_down: bool = t1 @2:5
-    call set_is_happy(getting_down) @3:5
+    set_is_happy(getting_down) @3:5

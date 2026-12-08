@@ -1,2 +1,2 @@
 export a()
-    call set_d(me) @2:5
+    set_d(me) @2:5

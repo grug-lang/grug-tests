@@ -1,5 +1,5 @@
 export a()
-    call _foo() @2:5
+    _foo() @2:5
 
 helper _foo()
-    call assert_state_is_not_null() @6:5
+    assert_state_is_not_null() @6:5

@@ -1,6 +1,6 @@
 export a()
-    call call_on_b_fn() @2:5
-    call nothing() @3:5
+    call_on_b_fn() @2:5
+    nothing() @3:5
 
 export b()
     t1: bool = cause_game_fn_error() @7:5

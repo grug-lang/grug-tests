@@ -1,4 +1,4 @@
 export a()
     t1: bool = true @2:5
     t2: bool = not t1
-    call initialize_bool(t2)
+    initialize_bool(t2)

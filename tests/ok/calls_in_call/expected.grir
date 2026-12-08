@@ -6,4 +6,4 @@ export a()
     t5: number = 4
     t6: number = max(t4, t5) @2:31
     t7: number = max(t3, t6) @2:16
-    call initialize(t7) @2:5
+    initialize(t7) @2:5

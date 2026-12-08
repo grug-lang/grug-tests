@@ -2,4 +2,4 @@ export a()
     t1: bool = cause_game_fn_error() @2:5
 
 export b()
-    call nothing() @6:5
+    nothing() @6:5

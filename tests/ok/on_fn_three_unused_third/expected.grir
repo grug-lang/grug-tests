@@ -1,5 +1,5 @@
 export a()
-    call nothing() @2:5
+    nothing() @2:5
 
 export b()
-    call nothing() @6:5
+    nothing() @6:5

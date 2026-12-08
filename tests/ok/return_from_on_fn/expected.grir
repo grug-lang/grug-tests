@@ -1,4 +1,4 @@
 export a()
-    call nothing() @2:5
+    nothing() @2:5
     return @3:5
-    call nothing() @4:5
+    nothing() @4:5

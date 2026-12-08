@@ -1,2 +1,2 @@
 export a()
-    call blocked_alrm() @2:5
+    blocked_alrm() @2:5

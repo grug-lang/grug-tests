@@ -3,4 +3,4 @@ member pos: id = t1 @1:1
 
 export a()
     t1: id = pos @4:5
-    call set_position(t1)
+    set_position(t1)

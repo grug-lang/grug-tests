@@ -2,7 +2,7 @@ export a()
     t1: id = new() @2:30
     local x: id = t1 @2:5
     t2: number = 30 @3:7
-    call push(x, t2)
+    push(x, t2)
     t3: number = 10 @4:7
-    call push(x, t3)
+    push(x, t3)
     t4: number = pop(x) @5:7

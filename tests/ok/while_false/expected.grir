@@ -1,9 +1,9 @@
 export a()
-    call nothing() @2:5
+    nothing() @2:5
 L1:
     t1: bool = false @3:11
     ifnot t1 goto L2
-    call nothing() @4:9
+    nothing() @4:9
     goto L1 @3:11
 L2:
-    call nothing() @6:5
+    nothing() @6:5

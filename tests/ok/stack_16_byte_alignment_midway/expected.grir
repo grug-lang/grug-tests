@@ -2,4 +2,4 @@ export a()
     t1: number = magic() @2:16
     t2: number = 42 @2:5
     t3: number = add t1 t2
-    call initialize(t3)
+    initialize(t3)

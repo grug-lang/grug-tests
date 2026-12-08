@@ -8,4 +8,4 @@ export a()
 L1:
     t2: bool = false
 L2:
-    call initialize_bool(t2)
+    initialize_bool(t2)

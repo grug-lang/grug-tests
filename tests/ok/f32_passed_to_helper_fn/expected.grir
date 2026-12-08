@@ -1,6 +1,6 @@
 export a()
     t1: number = 42 @2:5
-    call _foo(t1)
+    _foo(t1)
 
 helper _foo(f: number)
     t1: number = sin(f) @6:5

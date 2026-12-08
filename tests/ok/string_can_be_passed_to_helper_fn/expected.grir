@@ -1,6 +1,6 @@
 export a()
     t1: string = "foo" @2:5
-    call _foo(t1)
+    _foo(t1)
 
 helper _foo(s: string)
-    call say(s) @6:5
+    say(s) @6:5

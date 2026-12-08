@@ -10,7 +10,7 @@ L1:
     ifnot t5 goto L2
     t6: id = utils() @5:24
     local utils: id = t6 @5:9
-    call cause_game_fn_error(utils) @6:15
+    cause_game_fn_error(utils) @6:15
     goto L5 @4:15
 L2:
     t7: number = 2 @7:15
@@ -31,7 +31,7 @@ L3:
 L4:
     t16: number = 4 @13:9
     t17: number = sub x t16
-    call call_on_b_fn_number(t17)
+    call_on_b_fn_number(t17)
 L5:
 
 export b(x: number)
@@ -46,7 +46,7 @@ L1:
     ifnot t5 goto L2
     t6: id = utils() @21:24
     local utils: id = t6 @21:9
-    call cause_game_fn_error(utils) @22:15
+    cause_game_fn_error(utils) @22:15
     goto L4 @20:15
 L2:
     t7: number = 2 @23:15

@@ -1,6 +1,6 @@
 export a()
     t1: string = "foo" @2:5
-    call _shout(t1)
+    _shout(t1)
 
 helper _shout(message: string)
-    call say(message) @6:5
+    say(message) @6:5

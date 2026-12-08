@@ -1,106 +1,106 @@
 export a()
-    call _a() @2:5
-    call _a() @3:5
+    _a() @2:5
+    _a() @3:5
 
 helper _a()
-    call _b() @7:5
-    call _b() @8:5
+    _b() @7:5
+    _b() @8:5
 
 helper _b()
-    call _c() @12:5
-    call _c() @13:5
+    _c() @12:5
+    _c() @13:5
 
 helper _c()
-    call _d() @17:5
-    call _d() @18:5
+    _d() @17:5
+    _d() @18:5
 
 helper _d()
-    call _e() @22:5
-    call _e() @23:5
+    _e() @22:5
+    _e() @23:5
 
 helper _e()
-    call _f() @27:5
-    call _f() @28:5
+    _f() @27:5
+    _f() @28:5
 
 helper _f()
-    call _g() @32:5
-    call _g() @33:5
+    _g() @32:5
+    _g() @33:5
 
 helper _g()
-    call _h() @37:5
-    call _h() @38:5
+    _h() @37:5
+    _h() @38:5
 
 helper _h()
-    call _i() @42:5
-    call _i() @43:5
+    _i() @42:5
+    _i() @43:5
 
 helper _i()
-    call _j() @47:5
-    call _j() @48:5
+    _j() @47:5
+    _j() @48:5
 
 helper _j()
-    call _k() @52:5
-    call _k() @53:5
+    _k() @52:5
+    _k() @53:5
 
 helper _k()
-    call _l() @57:5
-    call _l() @58:5
+    _l() @57:5
+    _l() @58:5
 
 helper _l()
-    call _m() @62:5
-    call _m() @63:5
+    _m() @62:5
+    _m() @63:5
 
 helper _m()
-    call _n() @67:5
-    call _n() @68:5
+    _n() @67:5
+    _n() @68:5
 
 helper _n()
-    call _o() @72:5
-    call _o() @73:5
+    _o() @72:5
+    _o() @73:5
 
 helper _o()
-    call _p() @77:5
-    call _p() @78:5
+    _p() @77:5
+    _p() @78:5
 
 helper _p()
-    call _q() @82:5
-    call _q() @83:5
+    _q() @82:5
+    _q() @83:5
 
 helper _q()
-    call _r() @87:5
-    call _r() @88:5
+    _r() @87:5
+    _r() @88:5
 
 helper _r()
-    call _s() @92:5
-    call _s() @93:5
+    _s() @92:5
+    _s() @93:5
 
 helper _s()
-    call _t() @97:5
-    call _t() @98:5
+    _t() @97:5
+    _t() @98:5
 
 helper _t()
-    call _u() @102:5
-    call _u() @103:5
+    _u() @102:5
+    _u() @103:5
 
 helper _u()
-    call _v() @107:5
-    call _v() @108:5
+    _v() @107:5
+    _v() @108:5
 
 helper _v()
-    call _w() @112:5
-    call _w() @113:5
+    _w() @112:5
+    _w() @113:5
 
 helper _w()
-    call _x() @117:5
-    call _x() @118:5
+    _x() @117:5
+    _x() @118:5
 
 helper _x()
-    call _y() @122:5
-    call _y() @123:5
+    _y() @122:5
+    _y() @123:5
 
 helper _y()
-    call _z() @127:5
-    call _z() @128:5
+    _z() @127:5
+    _z() @128:5
 
 helper _z()
-    call nothing() @132:5
+    nothing() @132:5

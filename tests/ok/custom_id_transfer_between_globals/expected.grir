@@ -5,4 +5,4 @@ member bar: id = t2
 
 export a()
     t1: id = bar @5:5
-    call set_opponent(t1)
+    set_opponent(t1)

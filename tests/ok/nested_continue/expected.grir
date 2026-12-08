@@ -4,7 +4,7 @@ export a()
 L1:
     t2: bool = true @4:11
     ifnot t2 goto L2
-    call nothing() @5:9
+    nothing() @5:9
 L3:
     t3: number = 2 @6:15
     t4: bool = ne i t3
@@ -17,7 +17,7 @@ L3:
     ifnot t8 goto L5
     goto L3 @9:17
 L5:
-    call nothing() @11:13
+    nothing() @11:13
     goto L3 @6:15
 L4:
     goto L2 @13:9

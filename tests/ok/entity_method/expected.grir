@@ -4,4 +4,4 @@ export a()
     local x: number = t2 @2:5
     t3: number = 42 @3:5
     t4: bool = eq x t3
-    call set_is_happy(t4)
+    set_is_happy(t4)

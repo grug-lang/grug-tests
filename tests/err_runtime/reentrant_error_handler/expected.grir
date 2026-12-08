@@ -1,8 +1,8 @@
 export a()
     t1: bool = cause_game_fn_error() @2:5
-    call nothing() @3:5
+    nothing() @3:5
 
 export b()
-    call nothing() @7:5
+    nothing() @7:5
     t1: string = "b" @8:5
-    call say(t1)
+    say(t1)

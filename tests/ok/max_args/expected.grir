@@ -12,4 +12,4 @@ export a()
     t11: number = 7
     t12: number = 8
     t13: string = "foo"
-    call mega(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, me, t13)
+    mega(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, me, t13)

@@ -1,2 +1,2 @@
 export a()
-    call nothing() @3:5
+    nothing() @3:5

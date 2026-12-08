@@ -1,8 +1,8 @@
 export a()
     t1: id = utils() @2:16
     local u: id = t1 @2:5
-    call call_on_b_fn(u) @3:7
-    call nothing() @4:5
+    call_on_b_fn(u) @3:7
+    nothing() @4:5
 
 export b()
     t1: bool = cause_game_fn_error() @8:5

@@ -11,4 +11,4 @@ L1:
     goto L1 @5:11
 L2:
     t6: string = "finished" @8:5
-    call say(t6)
+    say(t6)

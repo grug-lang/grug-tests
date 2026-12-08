@@ -1,4 +1,4 @@
 export a()
     t1: bool = cause_game_fn_error() @4:5
     t2: string = "after the error" @5:5
-    call say(t2)
+    say(t2)

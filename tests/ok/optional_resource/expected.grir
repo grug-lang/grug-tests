@@ -1,0 +1,4 @@
+export a()
+    t1: resource = r"ok/optional_resource/foo.txt" @2:5
+    t2: bool = host has_optional_resource(t1) @2:21
+    call host initialize_bool(t2) @2:5

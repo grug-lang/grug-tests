@@ -1,0 +1,5 @@
+t1: number = 1 @1:1
+t2: number = neg t1
+member g1: number = t2
+t3: number = 0 @2:1
+member g: number = t3

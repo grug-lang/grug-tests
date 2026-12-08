@@ -1,0 +1,9 @@
+t1: Opponent = host get_opponent() @1:22
+member opponent: Opponent = t1 @1:1
+
+export a()
+    t1: bool = host cause_game_fn_error() @4:5
+    call host nothing() @5:5
+
+export b()
+    call host nothing() @9:5

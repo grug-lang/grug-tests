@@ -1,0 +1,15 @@
+export a()
+    t1: number = 5000 @4:5
+    call helper _deep(t1)
+    t2: string = "finished" @5:5
+    call host say(t2)
+
+helper _deep(n: number)
+    t1: number = 0 @9:8
+    t2: bool = eq n t1
+    ifnot t2 goto L1
+    return @10:9
+L1:
+    t3: number = 1 @12:5
+    t4: number = sub n t3
+    call helper _deep(t4)

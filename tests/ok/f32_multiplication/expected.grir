@@ -1,0 +1,6 @@
+export a()
+    t1: number = 2 @2:5
+    t2: number = 4
+    t3: number = mul t1 t2
+    local x: number = t3
+    t4: number = host sin(x) @3:5

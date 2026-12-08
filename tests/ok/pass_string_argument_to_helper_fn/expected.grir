@@ -1,0 +1,6 @@
+export a()
+    t1: string = "foo" @2:5
+    call helper _shout(t1)
+
+helper _shout(message: string)
+    call host say(message) @6:5

@@ -1,0 +1,8 @@
+t1: string = "temp" @1:1
+member message: string = t1
+
+export a()
+    t1: string = "foo" @4:5
+    message = t1
+    t2: string = message @5:5
+    call host say(t2)

@@ -1,0 +1,5 @@
+export a()
+    t1: Opponent = host get_opponent() @2:21
+    local foo: Opponent = t1 @2:5
+    t2: Opponent = host get_opponent() @3:11
+    foo = t2 @3:5

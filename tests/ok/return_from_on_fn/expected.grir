@@ -1,0 +1,4 @@
+export a()
+    call host nothing() @2:5
+    return @3:5
+    call host nothing() @4:5

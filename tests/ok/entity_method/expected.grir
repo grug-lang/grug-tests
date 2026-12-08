@@ -1,0 +1,7 @@
+export a()
+    t1: number = 21 @2:5
+    t2: number = host double(me, t1) @2:20
+    local x: number = t2 @2:5
+    t3: number = 42 @3:5
+    t4: bool = eq x t3
+    call host set_is_happy(t4)

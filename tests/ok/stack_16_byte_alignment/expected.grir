@@ -1,0 +1,4 @@
+export a()
+    call host nothing() @2:5
+    t1: number = 42 @3:5
+    call host initialize(t1)

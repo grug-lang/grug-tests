@@ -1,0 +1,6 @@
+export a()
+    t1: number = 1 @2:5
+    t2: number = neg t1
+    t3: number = 1
+    t4: bool = lt t2 t3
+    call host initialize_bool(t4)

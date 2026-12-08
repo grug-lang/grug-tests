@@ -1,0 +1,6 @@
+export a()
+    t1: Position = host get_position(me) @2:35
+    t2: Box[Position] = host box[Position](t1) @2:31
+    local position: Box[Position] = t2 @2:5
+    t3: Position = host get[Position](position) @3:27
+    call host set_position(t3) @3:5

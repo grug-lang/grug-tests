@@ -1,0 +1,3 @@
+export a()
+    t1: resource = r"ok/..a" @2:5
+    call host draw(t1)

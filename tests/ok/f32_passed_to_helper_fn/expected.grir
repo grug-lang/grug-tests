@@ -1,0 +1,6 @@
+export a()
+    t1: number = 42 @2:5
+    call helper _foo(t1)
+
+helper _foo(f: number)
+    t1: number = host sin(f) @6:5

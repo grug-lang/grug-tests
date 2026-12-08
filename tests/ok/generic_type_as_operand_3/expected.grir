@@ -1,0 +1,15 @@
+export a()
+    t1: bool = false @2:5
+    t2: Box[bool] = host box[bool](t1) @2:20
+    local x: Box[bool] = t2 @2:5
+    t3: bool = true @3:5
+    ifnot t3 goto L1
+    t5: bool = host get[bool](x) @3:35
+    ifnot t5 goto L1 @3:5
+    t4: bool = true
+    goto L2
+L1:
+    t4: bool = false
+L2:
+    t6: Box[bool] = host box[bool](t4) @3:20
+    local y: Box[bool] = t6 @3:5

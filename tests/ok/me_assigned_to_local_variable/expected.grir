@@ -1,0 +1,3 @@
+export a()
+    local foo: D = me @2:5
+    call host set_d(foo) @3:5

@@ -1,0 +1,7 @@
+export a(i: number, f: number)
+    t1: number = 20 @2:5
+    i = t1
+    call host initialize(i) @3:5
+    t2: number = 30 @5:5
+    f = t2
+    t3: number = host sin(f) @6:5

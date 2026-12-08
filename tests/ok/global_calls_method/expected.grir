@@ -1,0 +1,2 @@
+t1: Vec[number] = host new[number]() @1:22
+member x: Vec[number] = t1 @1:1

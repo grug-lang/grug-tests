@@ -1,0 +1,2 @@
+export a()
+    call host blocked_alrm() @2:5

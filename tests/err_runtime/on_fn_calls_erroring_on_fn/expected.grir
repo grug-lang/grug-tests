@@ -1,0 +1,6 @@
+export a()
+    call host call_on_b_fn() @2:5
+    call host nothing() @3:5
+
+export b()
+    t1: bool = host cause_game_fn_error() @7:5

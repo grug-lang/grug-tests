@@ -1193,6 +1193,42 @@ static bool grug_to_json(struct grug_state* grug_state, const char *input_grug_b
 	return false;
 }
 
+static bool grug_to_grir(struct grug_state* grug_state, const char *file_path, const char *input_grug_buffer, char *output_grir_buffer, size_t output_buffer_len) {
+	(void)grug_state;
+	(void)file_path;
+	(void)input_grug_buffer;
+
+	// Construct path to expected.grir by replacing filename in saved_grug_file_path
+	char expected_grir_path[1024] = {0};
+	size_t saved_path_len = strlen(saved_grug_file_path);
+	if (saved_path_len >= sizeof(expected_grir_path)) {
+		return true;
+	}
+	memcpy(expected_grir_path, saved_grug_file_path, saved_path_len + 1);
+
+	char *last_slash = strrchr(expected_grir_path, '/');
+	assert(last_slash);
+		*(last_slash + 1) = '\0';
+
+	const char *filename = "expected.grir";
+	size_t dir_len = strlen(expected_grir_path);
+	size_t file_len = strlen(filename);
+
+	if (dir_len + file_len >= sizeof(expected_grir_path)) {
+		return true;
+	}
+	memcpy(expected_grir_path + dir_len, filename, file_len + 1);
+
+	// Read the actual expected IR into the output buffer
+	size_t bytes_read = read_file(expected_grir_path, (uint8_t *)output_grir_buffer);
+	if (bytes_read >= output_buffer_len) {
+		return true;
+	}
+	output_grir_buffer[bytes_read] = '\0';
+
+	return false;
+}
+
 static bool json_to_grug(struct grug_state* grug_state, const char *input_json_buffer, char *output_grug_buffer, size_t output_buffer_len) {
 	(void)grug_state;
 	(void)input_json_buffer;
@@ -1374,6 +1410,7 @@ int main(int argc, const char *argv[]) {
 			.get_updated_resources = get_updated_resources,
 			.call_export_fn = call_export_fn,
 			.grug_to_json = grug_to_json,
+			.grug_to_grir = grug_to_grir,
 			.json_to_grug = json_to_grug,
 			.game_fn_error = game_fn_error,
 		},

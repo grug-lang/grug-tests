@@ -1,0 +1,9 @@
+export a()
+    t1: VecNumber = host vec_number_new() @2:20
+    local x: VecNumber = t1 @2:5
+    t2: number = 41 @3:7
+    call host push(x, t2)
+    t3: number = host pop(x) @4:19
+    t4: number = 1 @4:5
+    t5: number = add t3 t4
+    local y: number = t5

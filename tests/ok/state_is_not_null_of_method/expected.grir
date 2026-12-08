@@ -1,0 +1,7 @@
+export a()
+    call helper _foo() @2:5
+
+helper _foo()
+    t1: Utils = host utils() @6:16
+    local u: Utils = t1 @6:5
+    call host assert_state_is_not_null(u) @7:7

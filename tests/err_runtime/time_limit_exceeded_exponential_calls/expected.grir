@@ -1,0 +1,106 @@
+export a()
+    call helper _a() @2:5
+    call helper _a() @3:5
+
+helper _a()
+    call helper _b() @7:5
+    call helper _b() @8:5
+
+helper _b()
+    call helper _c() @12:5
+    call helper _c() @13:5
+
+helper _c()
+    call helper _d() @17:5
+    call helper _d() @18:5
+
+helper _d()
+    call helper _e() @22:5
+    call helper _e() @23:5
+
+helper _e()
+    call helper _f() @27:5
+    call helper _f() @28:5
+
+helper _f()
+    call helper _g() @32:5
+    call helper _g() @33:5
+
+helper _g()
+    call helper _h() @37:5
+    call helper _h() @38:5
+
+helper _h()
+    call helper _i() @42:5
+    call helper _i() @43:5
+
+helper _i()
+    call helper _j() @47:5
+    call helper _j() @48:5
+
+helper _j()
+    call helper _k() @52:5
+    call helper _k() @53:5
+
+helper _k()
+    call helper _l() @57:5
+    call helper _l() @58:5
+
+helper _l()
+    call helper _m() @62:5
+    call helper _m() @63:5
+
+helper _m()
+    call helper _n() @67:5
+    call helper _n() @68:5
+
+helper _n()
+    call helper _o() @72:5
+    call helper _o() @73:5
+
+helper _o()
+    call helper _p() @77:5
+    call helper _p() @78:5
+
+helper _p()
+    call helper _q() @82:5
+    call helper _q() @83:5
+
+helper _q()
+    call helper _r() @87:5
+    call helper _r() @88:5
+
+helper _r()
+    call helper _s() @92:5
+    call helper _s() @93:5
+
+helper _s()
+    call helper _t() @97:5
+    call helper _t() @98:5
+
+helper _t()
+    call helper _u() @102:5
+    call helper _u() @103:5
+
+helper _u()
+    call helper _v() @107:5
+    call helper _v() @108:5
+
+helper _v()
+    call helper _w() @112:5
+    call helper _w() @113:5
+
+helper _w()
+    call helper _x() @117:5
+    call helper _x() @118:5
+
+helper _x()
+    call helper _y() @122:5
+    call helper _y() @123:5
+
+helper _y()
+    call helper _z() @127:5
+    call helper _z() @128:5
+
+helper _z()
+    call host nothing() @132:5

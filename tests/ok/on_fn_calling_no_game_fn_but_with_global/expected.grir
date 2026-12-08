@@ -1,0 +1,7 @@
+t1: number = 42 @1:1
+member foo: number = t1
+
+export a()
+    t1: bool = true @4:8
+    ifnot t1 goto L1
+L1:

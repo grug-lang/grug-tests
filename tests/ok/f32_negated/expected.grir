@@ -1,0 +1,4 @@
+export a()
+    t1: number = 4 @2:5
+    t2: number = neg t1
+    t3: number = host sin(t2)

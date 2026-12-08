@@ -406,6 +406,7 @@ static update_t                update;
 static get_updated_resources_t get_updated_resources;
 static call_export_fn_t        call_export_fn;
 static grug_to_json_t          grug_to_json;
+static grug_to_grir_t          grug_to_grir;
 static json_to_grug_t          json_to_grug;
 static game_fn_error_t         game_fn_error;
 
@@ -2269,35 +2270,88 @@ static void assert_jsons_are_equal(const char *actual_json, const char *expected
 	cJSON_Delete(act);
 }
 
-static char *get_expected_json_path(const char *grug_path) {
-	static char expected_json_path[MiB] = {0};
+static char *get_expected_path(const char *grug_path, const char *filename) {
+	static char expected_path[MiB] = {0};
 	size_t grug_path_len = strlen(grug_path) + 1;
-	if (grug_path_len >= sizeof(expected_json_path)) {
+	if (grug_path_len >= sizeof(expected_path)) {
 		fprintf(stderr, "Error: grug_path too long\n");
 		exit(EXIT_FAILURE);
 	}
-	memcpy(expected_json_path, grug_path, grug_path_len);
+	memcpy(expected_path, grug_path, grug_path_len);
 		
-	// Find the last slash to replace the filename with expected.json
-	char *last_slash = strrchr(expected_json_path, '/');
+	// Find the last slash to replace the filename with `filename`
+	char *last_slash = strrchr(expected_path, '/');
 	assert(last_slash);
 
 	// Truncate after the slash
 	*(last_slash + 1) = '\0';
 	
-	const char *filename = "expected.json";
-	size_t dir_len = strlen(expected_json_path);
+	size_t dir_len = strlen(expected_path);
 	size_t file_len = strlen(filename);
 	
-	if (dir_len + file_len >= sizeof(expected_json_path)) {
-		fprintf(stderr, "Error: expected_json_path buffer overflow\n");
+	if (dir_len + file_len >= sizeof(expected_path)) {
+		fprintf(stderr, "Error: expected_path buffer overflow\n");
 		exit(EXIT_FAILURE);
 	}
 	
 	// Use memcpy for the static string replacement
-	memcpy(expected_json_path + dir_len, filename, file_len + 1);
+	memcpy(expected_path + dir_len, filename, file_len + 1);
 
-	return expected_json_path;
+	return expected_path;
+}
+
+// Whether `GRUG_UPDATE_GRIR` asks this run to write each generated IR over the
+// `expected.grir` beside the test instead of comparing with it. Regenerate the
+// files from grug-rs with:
+//
+//	GRUG_UPDATE_GRIR=1 cargo test --test grug_tests
+//
+// then review the diff, since a wrong emitter would rewrite every file.
+static bool update_grir(void) {
+	const char *value = getenv("GRUG_UPDATE_GRIR");
+	return value != NULL && value[0] != '\0' && strcmp(value, "0") != 0;
+}
+
+// Writes `content` to `path`, which is relative to the tests directory.
+static void write_file(const char *path, const char *content) {
+	char prefixed[MiB];
+	int written = snprintf(prefixed, sizeof(prefixed), "%s/%s", tests_dir_path, path);
+	if (written < 0 || (size_t)written >= sizeof(prefixed)) {
+		fprintf(stderr, "Error: path too long: %s\n", path);
+		exit(EXIT_FAILURE);
+	}
+
+	FILE *file = fopen(prefixed, "wb");
+	if (!file) {
+		perror(prefixed);
+		exit(EXIT_FAILURE);
+	}
+
+	size_t content_len = strlen(content);
+	if (fwrite(content, 1, content_len, file) != content_len) {
+		fprintf(stderr, "Error: could not write %s\n", prefixed);
+		exit(EXIT_FAILURE);
+	}
+
+	if (fclose(file) == EOF) {
+		perror(prefixed);
+		exit(EXIT_FAILURE);
+	}
+}
+
+static void assert_grirs_are_equal(const char *actual_grir, const char *expected_grir_path) {
+	static uint8_t expected_grir[MiB];
+	size_t expected_grir_len = read_file(expected_grir_path, expected_grir);
+	expected_grir[expected_grir_len] = '\0';
+
+	if (!streq(actual_grir, (const char *)expected_grir)) {
+		fprintf(stderr, "\nError: The generated IR differs from %s\n", expected_grir_path);
+		fprintf(stderr, "Actual:\n");
+		print_string_debug(actual_grir);
+		fprintf(stderr, "Expected:\n");
+		print_string_debug((const char *)expected_grir);
+		fail_current_test();
+	}
 }
 
 static void diff_roundtrip(
@@ -2314,7 +2368,7 @@ static void diff_roundtrip(
 		fail_current_test();
 	}
 
-	assert_jsons_are_equal(json_buf, get_expected_json_path(grug_path));
+	assert_jsons_are_equal(json_buf, get_expected_path(grug_path, "expected.json"));
 
 	static char applied_buf[MiB];
 	if (json_to_grug(grug_state, json_buf, applied_buf, sizeof(applied_buf))) {
@@ -2331,6 +2385,18 @@ static void diff_roundtrip(
 		print_string_debug((const char *)grug_path_bytes);
 
 		fail_current_test();
+	}
+
+	static char grir_buf[MiB];
+	if (grug_to_grir(grug_state, grug_path, (char*)grug_path_bytes, grir_buf, sizeof(grir_buf))) {
+		fprintf(stderr, "Error: Failed to dump file IR\n");
+		fail_current_test();
+	}
+
+	if (update_grir()) {
+		write_file(get_expected_path(grug_path, "expected.grir"), grir_buf);
+	} else {
+		assert_grirs_are_equal(grir_buf, get_expected_path(grug_path, "expected.grir"));
 	}
 }
 
@@ -6657,6 +6723,7 @@ void grug_tests_run(
 	get_updated_resources      = vtable.get_updated_resources; assert(get_updated_resources);
 	call_export_fn             = vtable.call_export_fn; assert(call_export_fn);
 	grug_to_json               = vtable.grug_to_json; assert(grug_to_json);
+	grug_to_grir               = vtable.grug_to_grir; assert(grug_to_grir);
 	json_to_grug               = vtable.json_to_grug; assert(json_to_grug);
 	game_fn_error              = vtable.game_fn_error; assert(game_fn_error);
 

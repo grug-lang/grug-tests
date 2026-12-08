@@ -1,0 +1,18 @@
+export a()
+    t1: number = 1 @2:5
+    t2: number = 2
+    t3: number = 3
+    t4: number = 4
+    t5: number = 5
+    t6: number = 6
+    t7: number = 7
+    t8: number = 1
+    t9: number = 2
+    t10: number = 3
+    t11: number = 4
+    t12: number = 5
+    t13: number = 6
+    t14: number = 7
+    t15: number = 8
+    t16: number = 9
+    call host motherload(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, t15, me, t16)

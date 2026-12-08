@@ -1,0 +1,5 @@
+export a()
+    t1: number = 4 @2:5
+    t2: number = host sin(t1) @2:17
+    local x: number = t2 @2:5
+    t3: number = host cos(x) @3:5

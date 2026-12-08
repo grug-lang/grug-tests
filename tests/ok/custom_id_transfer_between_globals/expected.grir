@@ -1,0 +1,8 @@
+t1: Opponent = host get_opponent() @1:17
+member foo: Opponent = t1 @1:1
+t2: Opponent = foo @2:1
+member bar: Opponent = t2
+
+export a()
+    t1: Opponent = bar @5:5
+    call host set_opponent(t1)

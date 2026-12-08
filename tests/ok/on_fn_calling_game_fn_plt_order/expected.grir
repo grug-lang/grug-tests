@@ -1,0 +1,10 @@
+export a()
+    call host nothing() @2:5
+    t1: number = host magic() @3:5
+    t2: number = 42 @4:5
+    call host initialize(t2)
+    t3: number = 69 @5:5
+    t4: number = host identity[number](t3)
+    t5: number = 1337 @6:5
+    t6: number = 8192
+    t7: number = host max(t5, t6)

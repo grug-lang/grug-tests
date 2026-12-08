@@ -1,0 +1,91 @@
+export a()
+    t1: number = 1 @2:5
+    local v1: number = t1
+    call host initialize(v1) @3:5
+    t2: number = 2 @4:5
+    local v2: number = t2
+    call host initialize(v2) @5:5
+    t3: number = 3 @6:5
+    local v3: number = t3
+    call host initialize(v3) @7:5
+    t4: number = 4 @8:5
+    local v4: number = t4
+    call host initialize(v4) @9:5
+    t5: number = 5 @10:5
+    local v5: number = t5
+    call host initialize(v5) @11:5
+    t6: number = 6 @12:5
+    local v6: number = t6
+    call host initialize(v6) @13:5
+    t7: number = 7 @14:5
+    local v7: number = t7
+    call host initialize(v7) @15:5
+    t8: number = 8 @16:5
+    local v8: number = t8
+    call host initialize(v8) @17:5
+    t9: number = 9 @18:5
+    local v9: number = t9
+    call host initialize(v9) @19:5
+    t10: number = 10 @20:5
+    local v10: number = t10
+    call host initialize(v10) @21:5
+    t11: number = 11 @22:5
+    local v11: number = t11
+    call host initialize(v11) @23:5
+    t12: number = 12 @24:5
+    local v12: number = t12
+    call host initialize(v12) @25:5
+    t13: number = 13 @26:5
+    local v13: number = t13
+    call host initialize(v13) @27:5
+    t14: number = 14 @28:5
+    local v14: number = t14
+    call host initialize(v14) @29:5
+    t15: number = 15 @30:5
+    local v15: number = t15
+    call host initialize(v15) @31:5
+    t16: number = 16 @32:5
+    local v16: number = t16
+    call host initialize(v16) @33:5
+    t17: number = 17 @34:5
+    local v17: number = t17
+    call host initialize(v17) @35:5
+    t18: number = 18 @36:5
+    local v18: number = t18
+    call host initialize(v18) @37:5
+    t19: number = 19 @38:5
+    local v19: number = t19
+    call host initialize(v19) @39:5
+    t20: number = 20 @40:5
+    local v20: number = t20
+    call host initialize(v20) @41:5
+    t21: number = 21 @42:5
+    local v21: number = t21
+    call host initialize(v21) @43:5
+    t22: number = 22 @44:5
+    local v22: number = t22
+    call host initialize(v22) @45:5
+    t23: number = 23 @46:5
+    local v23: number = t23
+    call host initialize(v23) @47:5
+    t24: number = 24 @48:5
+    local v24: number = t24
+    call host initialize(v24) @49:5
+    t25: number = 25 @50:5
+    local v25: number = t25
+    call host initialize(v25) @51:5
+    t26: number = 26 @52:5
+    local v26: number = t26
+    call host initialize(v26) @53:5
+    t27: number = 27 @54:5
+    local v27: number = t27
+    call host initialize(v27) @55:5
+    t28: number = 28 @56:5
+    local v28: number = t28
+    call host initialize(v28) @57:5
+    t29: number = 29 @58:5
+    local v29: number = t29
+    call host initialize(v29) @59:5
+    t30: number = 30 @63:5
+    local v30: number = t30
+    call host initialize(v30) @64:5

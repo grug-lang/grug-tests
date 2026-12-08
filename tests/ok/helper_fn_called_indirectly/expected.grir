@@ -1,0 +1,8 @@
+export a()
+    call helper _foo() @2:5
+
+helper _foo()
+    call helper _bar() @6:5
+
+helper _bar()
+    call host nothing() @10:5

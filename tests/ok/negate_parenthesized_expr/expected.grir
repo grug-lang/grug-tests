@@ -1,0 +1,6 @@
+export a()
+    t1: number = 2 @2:5
+    t2: number = 3
+    t3: number = add t1 t2
+    t4: number = neg t3
+    call host initialize(t4)

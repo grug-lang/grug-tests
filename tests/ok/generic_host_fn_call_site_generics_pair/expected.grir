@@ -1,0 +1,9 @@
+export a()
+    t1: number = 1 @2:5
+    t2: string = "two"
+    t3: Pair[number, string] = host make_pair[number, string](t1, t2) @2:31
+    local p: Pair[number, string] = t3 @2:5
+    t4: bool = true @3:5
+    t5: bool = false
+    t6: Pair[bool, bool] = host make_pair[bool, bool](t4, t5) @3:27
+    local q: Pair[bool, bool] = t6 @3:5

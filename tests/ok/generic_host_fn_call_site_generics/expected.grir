@@ -1,0 +1,7 @@
+export a()
+    t1: number = 1 @2:5
+    t2: Box[number] = host box[number](t1) @2:22
+    local x: Box[number] = t2 @2:5
+    t3: string = "two" @3:5
+    t4: Box[string] = host box[string](t3) @3:22
+    local y: Box[string] = t4 @3:5

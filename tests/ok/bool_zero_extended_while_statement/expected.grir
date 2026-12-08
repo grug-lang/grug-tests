@@ -1,0 +1,9 @@
+export a()
+    call host nothing() @2:5
+L1:
+    t1: bool = host get_false() @3:11
+    ifnot t1 goto L2
+    call host nothing() @4:9
+    goto L1 @3:11
+L2:
+    call host nothing() @6:5

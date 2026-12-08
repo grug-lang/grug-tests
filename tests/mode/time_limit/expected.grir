@@ -1,0 +1,14 @@
+export a()
+    t1: number = 0 @4:5
+    local i: number = t1
+L1:
+    t2: number = 8000000 @5:11
+    t3: bool = lt i t2
+    ifnot t3 goto L2
+    t4: number = 1 @6:9
+    t5: number = add i t4
+    i = t5
+    goto L1 @5:11
+L2:
+    t6: string = "finished" @8:5
+    call host say(t6)

@@ -230,6 +230,26 @@ typedef void (*call_export_fn_t)(struct grug_state* state, struct grug_entity_id
 typedef bool (*grug_to_json_t)(struct grug_state* state, const char *input_grug_buffer, char *output_json_buffer, size_t output_buffer_len);
 
 /**
+ * @typedef grug_to_grir_t
+ * @brief Function pointer type for converting a grug source buffer to the
+ * canonical typed text IR.
+ *
+ * It should parse and type-check the grug source contained in
+ * `input_grug_buffer`, produce the canonical text IR of the typed AST, and
+ * write it to `output_grir_buffer`. The output must be null-terminated.
+ *
+ * @param state Current active grug state.
+ * @param file_path Path of the file relative to the mods directory, as it was
+ * passed to `compile_grug_file_t`. The file name names the entity type whose
+ * on functions the file is checked against.
+ * @param input_grug_buffer Buffer containing the input grug source.
+ * @param output_grir_buffer Buffer to write the output IR into.
+ * @param output_buffer_len Size of the output buffer currently allocated.
+ * @return true if there was an error while converting to IR, false otherwise.
+ */
+typedef bool (*grug_to_grir_t)(struct grug_state* state, const char *file_path, const char *input_grug_buffer, char *output_grir_buffer, size_t output_buffer_len);
+
+/**
  * @typedef json_to_grug_t
  * @brief Function pointer type for converting a JSON source buffer to grug.
  *
@@ -268,6 +288,7 @@ struct grug_state_vtable {
 	get_updated_resources_t get_updated_resources;
 	call_export_fn_t call_export_fn;
 	grug_to_json_t grug_to_json;
+	grug_to_grir_t grug_to_grir;
 	json_to_grug_t json_to_grug;
 	game_fn_error_t game_fn_error;
 };

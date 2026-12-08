@@ -1,0 +1,14 @@
+export a()
+    call helper _foo() @2:5
+L1:
+    t1: bool = true @4:11
+    ifnot t1 goto L2
+    goto L1
+L2:
+    t2: number = 1 @7:5
+    t3: number = 1
+    t4: number = add t2 t3
+    local foo: number = t4
+
+helper _foo()
+    call helper _foo() @11:5

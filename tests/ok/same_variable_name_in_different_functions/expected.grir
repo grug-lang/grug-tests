@@ -1,0 +1,15 @@
+export a()
+    t1: number = 42 @2:5
+    local foo: number = t1
+    call host initialize(foo) @3:5
+    call helper _bar() @5:5
+
+export b()
+    t1: number = 1337 @9:5
+    local foo: number = t1
+    call host initialize(foo) @10:5
+
+helper _bar()
+    t1: number = 69 @14:5
+    local foo: number = t1
+    call host initialize(foo) @15:5

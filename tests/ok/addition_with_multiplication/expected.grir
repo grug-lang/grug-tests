@@ -1,0 +1,7 @@
+export a()
+    t1: number = 2 @2:5
+    t2: number = 3
+    t3: number = 4
+    t4: number = mul t2 t3
+    t5: number = add t1 t4
+    call host initialize(t5)

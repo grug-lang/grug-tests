@@ -1,0 +1,11 @@
+export a(x: number)
+    t1: number = 42 @2:5
+    call helper _foo(t1)
+    t2: number = 69 @3:5
+    call helper _bar(t2)
+
+helper _foo(x: number)
+    call host nothing() @7:5
+
+helper _bar(x: number)
+    call host nothing() @11:5

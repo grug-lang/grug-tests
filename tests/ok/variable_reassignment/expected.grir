@@ -1,0 +1,6 @@
+export a()
+    t1: number = 42 @2:5
+    local foo: number = t1
+    t2: number = 69 @4:5
+    foo = t2
+    call host initialize(foo) @6:5

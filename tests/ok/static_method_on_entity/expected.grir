@@ -1,0 +1,6 @@
+export a()
+    t1: number = host magic() @2:19
+    local x: number = t1 @2:5
+    t2: number = 42 @3:5
+    t3: bool = eq x t2
+    call host set_is_happy(t3)

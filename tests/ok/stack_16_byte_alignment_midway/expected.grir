@@ -1,0 +1,5 @@
+export a()
+    t1: number = host magic() @2:16
+    t2: number = 42 @2:5
+    t3: number = add t1 t2
+    call host initialize(t3)

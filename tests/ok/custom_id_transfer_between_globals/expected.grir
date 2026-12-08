@@ -1,8 +1,8 @@
-t1: Opponent = get_opponent() @1:17
-member foo: Opponent = t1 @1:1
-t2: Opponent = foo @2:1
-member bar: Opponent = t2
+t1: id = get_opponent() @1:17
+member foo: id = t1 @1:1
+t2: id = foo @2:1
+member bar: id = t2
 
 export a()
-    t1: Opponent = bar @5:5
+    t1: id = bar @5:5
     call set_opponent(t1)

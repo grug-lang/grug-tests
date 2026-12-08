@@ -1,5 +1,5 @@
 export a()
     call _foo(me) @2:5
 
-helper _foo(foo: D)
+helper _foo(foo: id)
     call set_d(foo) @6:5

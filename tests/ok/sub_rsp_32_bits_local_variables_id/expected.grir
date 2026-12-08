@@ -1,31 +1,31 @@
 export a()
-    local v1: D = me @2:5
+    local v1: id = me @2:5
     call set_d(v1) @3:5
-    local v2: D = me @4:5
+    local v2: id = me @4:5
     call set_d(v2) @5:5
-    local v3: D = me @6:5
+    local v3: id = me @6:5
     call set_d(v3) @7:5
-    local v4: D = me @8:5
+    local v4: id = me @8:5
     call set_d(v4) @9:5
-    local v5: D = me @10:5
+    local v5: id = me @10:5
     call set_d(v5) @11:5
-    local v6: D = me @12:5
+    local v6: id = me @12:5
     call set_d(v6) @13:5
-    local v7: D = me @14:5
+    local v7: id = me @14:5
     call set_d(v7) @15:5
-    local v8: D = me @16:5
+    local v8: id = me @16:5
     call set_d(v8) @17:5
-    local v9: D = me @18:5
+    local v9: id = me @18:5
     call set_d(v9) @19:5
-    local v10: D = me @20:5
+    local v10: id = me @20:5
     call set_d(v10) @21:5
-    local v11: D = me @22:5
+    local v11: id = me @22:5
     call set_d(v11) @23:5
-    local v12: D = me @24:5
+    local v12: id = me @24:5
     call set_d(v12) @25:5
-    local v13: D = me @26:5
+    local v13: id = me @26:5
     call set_d(v13) @27:5
-    local v14: D = me @28:5
+    local v14: id = me @28:5
     call set_d(v14) @29:5
-    local v15: D = me @33:5
+    local v15: id = me @33:5
     call set_d(v15) @34:5

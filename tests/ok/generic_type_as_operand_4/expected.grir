@@ -1,9 +1,9 @@
 export a()
     t1: number = 25 @2:5
-    t2: Box[number] = box[number](t1) @2:22
-    local x: Box[number] = t2 @2:5
+    t2: id = box[number](t1) @2:22
+    local x: id = t2 @2:5
     t3: number = 92 @3:5
     t4: number = get[number](x) @3:33
     t5: number = add t3 t4 @3:5
-    t6: Box[number] = box[number](t5) @3:22
-    local y: Box[number] = t6 @3:5
+    t6: id = box[number](t5) @3:22
+    local y: id = t6 @3:5

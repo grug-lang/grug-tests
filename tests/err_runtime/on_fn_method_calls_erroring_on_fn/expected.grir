@@ -1,6 +1,6 @@
 export a()
-    t1: Utils = utils() @2:16
-    local u: Utils = t1 @2:5
+    t1: id = utils() @2:16
+    local u: id = t1 @2:5
     call call_on_b_fn(u) @3:7
     call nothing() @4:5
 

@@ -1,5 +1,5 @@
 export a()
-    t1: resource = r"ok/entity_and_resource_as_subexpression/foo.txt" @2:5
+    t1: string = r"ok/entity_and_resource_as_subexpression/foo.txt" @2:5
     t2: bool = has_resource(t1) @2:21
     ifnot t2 goto L1 @2:5
     t4: string = "bar"
@@ -11,7 +11,7 @@ L1:
     t3: bool = false
 L2:
     ifnot t3 goto L3
-    t7: entity = e"ok:baz"
+    t7: string = e"ok:baz"
     t8: bool = has_entity(t7) @2:109
     ifnot t8 goto L3 @2:5
     t6: bool = true

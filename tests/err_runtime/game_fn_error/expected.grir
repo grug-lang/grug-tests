@@ -8,8 +8,8 @@ L1:
     t4: number = 1 @4:15
     t5: bool = eq x t4
     ifnot t5 goto L2
-    t6: Utils = utils() @5:24
-    local utils: Utils = t6 @5:9
+    t6: id = utils() @5:24
+    local utils: id = t6 @5:9
     call cause_game_fn_error(utils) @6:15
     goto L5 @4:15
 L2:
@@ -23,8 +23,8 @@ L3:
     t11: number = 3 @9:15
     t12: bool = eq x t11
     ifnot t12 goto L4
-    t13: Utils = utils() @10:24
-    local utils: Utils = t13 @10:9
+    t13: id = utils() @10:24
+    local utils: id = t13 @10:9
     t14: string = "hello" @11:15
     t15: bool = cause_game_fn_error_generic[string](utils, t14)
     goto L5 @9:15
@@ -44,8 +44,8 @@ L1:
     t4: number = 1 @20:15
     t5: bool = eq x t4
     ifnot t5 goto L2
-    t6: Utils = utils() @21:24
-    local utils: Utils = t6 @21:9
+    t6: id = utils() @21:24
+    local utils: id = t6 @21:9
     call cause_game_fn_error(utils) @22:15
     goto L4 @20:15
 L2:
@@ -56,8 +56,8 @@ L2:
     t10: bool = cause_game_fn_error_generic[bool](t9)
     goto L4 @23:15
 L3:
-    t11: Utils = utils() @26:24
-    local utils: Utils = t11 @26:9
+    t11: id = utils() @26:24
+    local utils: id = t11 @26:9
     t12: string = "hello" @27:15
     t13: bool = cause_game_fn_error_generic[string](utils, t12)
 L4:

@@ -1,6 +1,6 @@
 export a()
-    t1: Vec[number] = vec[number]() @2:22
-    local x: Vec[number] = t1 @2:5
+    t1: id = vec[number]() @2:22
+    local x: id = t1 @2:5
     t2: number = 30 @3:7
     call push[number](x, t2)
     t3: number = 10 @4:7
@@ -17,8 +17,8 @@ export a()
     t10: number = pop[number](x) @10:7
 
 export b()
-    t1: Vec[string] = vec[string]() @14:22
-    local x: Vec[string] = t1 @14:5
+    t1: id = vec[string]() @14:22
+    local x: id = t1 @14:5
     t2: string = "Hello" @15:7
     call push[string](x, t2)
     t3: string = "World" @16:7
@@ -35,8 +35,8 @@ export b()
     t10: string = pop[string](x) @22:7
 
 export c()
-    t1: Vec[bool] = vec[bool]() @26:20
-    local x: Vec[bool] = t1 @26:5
+    t1: id = vec[bool]() @26:20
+    local x: id = t1 @26:5
     t2: bool = true @27:7
     call push[bool](x, t2)
     t3: bool = false @28:7

@@ -111,6 +111,14 @@ static const char *saved_grug_file_path;
 static const char *saved_on_fn_name;
 static const char *saved_mods_dir_path;
 
+// The mode tests are the only ones whose expected calls differ between the
+// two states, so the fake state remembers which one it is.
+struct smoke_state {
+	bool safe_mode;
+};
+static struct smoke_state safe_state = { true };
+static struct smoke_state unsafe_state = { false };
+
 static bool streq(const char *a, const char *b) {
 	return strcmp(a, b) == 0;
 }
@@ -324,8 +332,26 @@ static void call_export_fn(struct grug_state* grug_state, struct grug_entity_id*
 	saved_on_fn_name = on_fn_name;
 
 	const char *path = saved_grug_file_path;
+	bool safe_mode = ((struct smoke_state*)grug_state)->safe_mode;
 
-	if (starts_with(path, "err_runtime/all/")) {
+	if (starts_with(path, "mode/time_limit/")) {
+		if (safe_mode) {
+			p_grug_tests_runtime_error_handler("Took longer than 100 milliseconds to run", GRUG_ON_FN_TIME_LIMIT_EXCEEDED, on_fn_name, path);
+		} else {
+			CALL(grug_state, say, grug_string("finished"));
+		}
+	} else if (starts_with(path, "mode/stack_overflow/")) {
+		if (safe_mode) {
+			p_grug_tests_runtime_error_handler("Stack overflow, so check for accidental infinite recursion", GRUG_ON_FN_STACK_OVERFLOW, on_fn_name, path);
+		} else {
+			CALL(grug_state, say, grug_string("finished"));
+		}
+	} else if (starts_with(path, "mode/game_fn_error/")) {
+		CALL_ARGLESS(grug_state, cause_game_fn_error);
+		if (!safe_mode) {
+			CALL(grug_state, say, grug_string("after the error"));
+		}
+	} else if (starts_with(path, "err_runtime/all/")) {
 		p_grug_tests_runtime_error_handler("Stack overflow, so check for accidental infinite recursion", GRUG_ON_FN_STACK_OVERFLOW, on_fn_name, path);
 	} else if (starts_with(path, "err_runtime/game_fn_error/")) {
 		if (streq(on_fn_name, "a")) {
@@ -1356,15 +1382,16 @@ static char* parse_mod_api(const char* mod_api_path) {
 	}
 }
 
+// The mode tests are the only ones whose expected calls differ between the
+// two states, so the fake state remembers which one it is.
 static struct grug_state* create_grug_state(const char* mod_api_path, const char* mods_dir, bool safe_mode) {
 	(void)(mod_api_path);
-	(void)safe_mode;
 	saved_mods_dir_path = mods_dir;
 	if (mods_dir && streq(mods_dir, ".grug_tmp_resource_reloading")) {
 		resource_reloading_update_count = 0;
 		updated_resource_paths_count = 0;
 	}
-	return (struct grug_state*)42;
+	return (struct grug_state*)(safe_mode ? &safe_state : &unsafe_state);
 }
 
 static void destroy_grug_state(struct grug_state* grug_state) {

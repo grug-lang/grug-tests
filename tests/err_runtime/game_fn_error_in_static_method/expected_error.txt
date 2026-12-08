@@ -1,0 +1,3 @@
+    called from a (err_runtime/game_fn_error_in_static_method/input-D.grug:2:11)
+Runtime Error: cause_game_fn_error(): Example game function error
+2 $ Utils.fail()

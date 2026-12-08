@@ -1,0 +1,5 @@
+    called from a (err_runtime/game_fn_error/input-V.grug:13:9)
+    called from call_on_b_fn_number
+    called from b (err_runtime/game_fn_error/input-V.grug:27:15)
+Runtime Error: Utils_cause_game_fn_error(): Example game function error
+27 $ utils.cause_game_fn_error_generic("hello")

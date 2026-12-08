@@ -1,0 +1,5 @@
+    called from a (err_runtime/on_fn_method_calls_erroring_on_fn/input-E.grug:3:7)
+    called from call_on_b_fn
+    called from b (err_runtime/on_fn_method_calls_erroring_on_fn/input-E.grug:8:5)
+Runtime Error: cause_game_fn_error(): Example game function error
+8 $ cause_game_fn_error()

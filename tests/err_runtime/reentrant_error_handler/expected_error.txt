@@ -1,0 +1,3 @@
+    called from a (err_runtime/reentrant_error_handler/input-E.grug:2:5)
+Runtime Error: cause_game_fn_error(): Example game function error
+2 $ cause_game_fn_error()

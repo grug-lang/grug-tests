@@ -1,0 +1,3 @@
+    called from a (err_runtime/finished_error_does_not_leak/input-E.grug:4:5)
+Runtime Error: cause_game_fn_error(): Example game function error
+4 $ cause_game_fn_error()

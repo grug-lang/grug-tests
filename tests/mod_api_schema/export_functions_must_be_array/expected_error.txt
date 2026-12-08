@@ -1,0 +1,1 @@
+entities/A/export_functions: 42 is not of type 'array'

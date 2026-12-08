@@ -1,0 +1,2 @@
+classes/Math/methods: 'toDegrees' does not match '^[a-z][a-z0-9_]*(?![\\s\\S])'
+classes/Math/static_methods: 'fromRadians' does not match '^[a-z][a-z0-9_]*(?![\\s\\S])'

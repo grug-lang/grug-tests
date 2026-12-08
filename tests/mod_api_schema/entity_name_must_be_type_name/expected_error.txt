@@ -1,0 +1,1 @@
+entities: 'a' does not match '^[A-Z][a-zA-Z0-9]*(?![\\s\\S])'

@@ -1,0 +1,1 @@
+classes/SomeClass/methods: [] is not of type 'object'

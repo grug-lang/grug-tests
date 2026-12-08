@@ -1,0 +1,1 @@
+host_functions/test/parameters/0/type: {'name': 'number', 'optional': True} should not be valid under {'required': ['optional']}

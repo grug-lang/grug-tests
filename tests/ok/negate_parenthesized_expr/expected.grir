@@ -3,4 +3,4 @@ export a()
     t2: number = 3
     t3: number = add t1 t2
     t4: number = neg t3
-    call host initialize(t4)
+    call initialize(t4)

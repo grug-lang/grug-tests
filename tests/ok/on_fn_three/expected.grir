@@ -1,8 +1,8 @@
 export a()
-    call host nothing() @2:5
+    call nothing() @2:5
 
 export b()
-    call host nothing() @6:5
+    call nothing() @6:5
 
 export c()
-    call host nothing() @10:5
+    call nothing() @10:5

@@ -2,4 +2,4 @@ export a()
     t1: string = "foo" @2:5
     t2: string = "foo"
     t3: bool = eq t1 t2
-    call host initialize_bool(t3)
+    call initialize_bool(t3)

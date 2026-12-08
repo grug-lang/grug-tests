@@ -1,4 +1,4 @@
 export a()
-    t1: number = host eval_order_1() @3:9
-    t2: number = host eval_order_2() @3:25
-    t3: number = host max(t1, t2) @3:5
+    t1: number = eval_order_1() @3:9
+    t2: number = eval_order_2() @3:25
+    t3: number = max(t1, t2) @3:5

@@ -1,6 +1,6 @@
 export a(x: number)
     t1: number = 42 @2:5
-    call helper _foo(t1)
+    call _foo(t1)
 
 helper _foo(x: number)
-    call host nothing() @6:5
+    call nothing() @6:5

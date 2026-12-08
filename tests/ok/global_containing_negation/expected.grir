@@ -4,4 +4,4 @@ member foo: number = t2
 
 export a()
     t1: number = foo @4:5
-    call host initialize(t1)
+    call initialize(t1)

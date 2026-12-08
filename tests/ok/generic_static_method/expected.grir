@@ -1,5 +1,5 @@
 export a()
-    t1: Vec[number] = host new[number]() @2:26
+    t1: Vec[number] = new[number]() @2:26
     local x: Vec[number] = t1 @2:5
     t2: number = 7 @3:7
-    call host push[number](x, t2)
+    call push[number](x, t2)

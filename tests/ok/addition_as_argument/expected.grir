@@ -2,4 +2,4 @@ export a()
     t1: number = 1 @2:5
     t2: number = 2
     t3: number = add t1 t2
-    call host initialize(t3)
+    call initialize(t3)

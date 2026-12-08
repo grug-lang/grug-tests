@@ -4,4 +4,4 @@ export a()
     t3: number = mul t1 t2
     t4: number = 4
     t5: number = add t3 t4
-    call host initialize(t5)
+    call initialize(t5)

@@ -1,8 +1,8 @@
 export a()
     t1: bool = true @2:8
     ifnot t1 goto L1
-    call helper _foo() @3:9
+    call _foo() @3:9
 L1:
 
 helper _foo()
-    call host nothing() @8:5
+    call nothing() @8:5

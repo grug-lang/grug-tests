@@ -1,8 +1,8 @@
 export a()
     t1: number = 5000 @4:5
-    call helper _deep(t1)
+    call _deep(t1)
     t2: string = "finished" @5:5
-    call host say(t2)
+    call say(t2)
 
 helper _deep(n: number)
     t1: number = 0 @9:8
@@ -12,4 +12,4 @@ helper _deep(n: number)
 L1:
     t3: number = 1 @12:5
     t4: number = sub n t3
-    call helper _deep(t4)
+    call _deep(t4)

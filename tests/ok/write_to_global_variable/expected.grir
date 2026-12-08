@@ -10,4 +10,4 @@ export a()
     foo = t3
     t4: number = foo @7:5
     t5: number = bar
-    t6: number = host max(t4, t5)
+    t6: number = max(t4, t5)

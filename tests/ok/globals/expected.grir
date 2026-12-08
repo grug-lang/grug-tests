@@ -5,6 +5,6 @@ member b: number = t2
 
 export a()
     t1: number = a @5:5
-    call host initialize(t1)
+    call initialize(t1)
     t2: number = b @6:5
-    call host initialize(t2)
+    call initialize(t2)

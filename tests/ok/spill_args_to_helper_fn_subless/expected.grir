@@ -18,8 +18,8 @@ export a()
     t14: number = 8
     t15: number = 9
     t16: number = 10
-    call helper _foo(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, t15, me, t16)
+    call _foo(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, t15, me, t16)
 
 helper _foo(i1: number, i2: number, i3: number, i4: number, i5: number, i6: number, f1: number, f2: number, f3: number, f4: number, f5: number, f6: number, f7: number, f8: number, f9: number, id: D, f10: number)
     t1: number = g @8:5
-    call host motherload_subless(i1, i2, i3, i4, i5, i6, t1, f1, f2, f3, f4, f5, f6, f7, f8, f9, id, f10)
+    call motherload_subless(i1, i2, i3, i4, i5, i6, t1, f1, f2, f3, f4, f5, f6, f7, f8, f9, id, f10)

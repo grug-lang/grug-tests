@@ -3,4 +3,4 @@ export a()
     t2: number = 4
     t3: number = sub t1 t2
     local x: number = t3
-    t4: number = host sin(x) @3:5
+    t4: number = sin(x) @3:5

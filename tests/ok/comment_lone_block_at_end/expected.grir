@@ -1,2 +1,2 @@
 export a()
-    call host nothing() @2:5
+    call nothing() @2:5

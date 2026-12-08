@@ -1,3 +1,3 @@
 export a()
     t1: number = 4 @2:5
-    t2: number = host sin(t1)
+    t2: number = sin(t1)

@@ -6,4 +6,4 @@ export a()
     t3: number = 69 @5:9
     foo = t3
 L1:
-    call host initialize(foo) @8:5
+    call initialize(foo) @8:5

@@ -12,4 +12,4 @@ export a()
 L1:
     t2: bool = false
 L2:
-    call host initialize_bool(t2)
+    call initialize_bool(t2)

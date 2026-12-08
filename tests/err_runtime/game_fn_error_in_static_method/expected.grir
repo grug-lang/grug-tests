@@ -1,2 +1,2 @@
 export a()
-    t1: bool = host fail() @2:11
+    t1: bool = fail() @2:11

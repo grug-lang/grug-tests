@@ -1,4 +1,4 @@
 export a()
     t1: string = "foo" @2:5
-    t2: string = host identity[string](t1) @2:17
+    t2: string = identity[string](t1) @2:17
     local x: string = t2 @2:5

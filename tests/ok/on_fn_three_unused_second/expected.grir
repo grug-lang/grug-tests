@@ -1,5 +1,5 @@
 export a()
-    call host nothing() @2:5
+    call nothing() @2:5
 
 export c()
-    call host nothing() @6:5
+    call nothing() @6:5

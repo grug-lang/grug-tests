@@ -5,4 +5,4 @@ export a()
     t1: string = "foo" @4:5
     message = t1
     t2: string = message @5:5
-    call host say(t2)
+    call say(t2)

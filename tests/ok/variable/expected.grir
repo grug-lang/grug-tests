@@ -1,4 +1,4 @@
 export a()
     t1: number = 42 @2:5
     local foo: number = t1
-    call host initialize(foo) @4:5
+    call initialize(foo) @4:5

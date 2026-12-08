@@ -5,9 +5,9 @@ export a()
     t4: number = 2
     t5: number = 3
     t6: number = 4
-    t7: bool = host get_false() @2:40
+    t7: bool = get_false() @2:40
     if t7 goto L1 @2:5
-    t9: bool = host get_false() @2:55
+    t9: bool = get_false() @2:55
     if t9 goto L1 @2:5
     t8: bool = false
     goto L2
@@ -20,4 +20,4 @@ L2:
     t13: number = 7
     t14: number = 8
     t15: string = "foo"
-    call host mega(t1, t2, t3, t4, t5, t6, t8, t10, t11, t12, t13, t14, me, t15)
+    call mega(t1, t2, t3, t4, t5, t6, t8, t10, t11, t12, t13, t14, me, t15)

@@ -1,7 +1,7 @@
 export a()
     t1: number = 1 @2:5
     t2: number = 21
-    t3: bool = host get_false() @2:19
+    t3: bool = get_false() @2:19
     if t3 goto L1 @2:5
     t5: bool = true
     if t5 goto L1
@@ -20,4 +20,4 @@ L2:
     t13: number = 7
     t14: number = 8
     t15: string = "foo"
-    call host mega(t1, t2, t4, t6, t7, t8, t9, t10, t11, t12, t13, t14, me, t15)
+    call mega(t1, t2, t4, t6, t7, t8, t9, t10, t11, t12, t13, t14, me, t15)

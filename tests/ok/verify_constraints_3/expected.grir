@@ -1,2 +1,2 @@
-t1: Pair[number, string] = host default[Pair[number, string]]() @1:27
+t1: Pair[number, string] = default[Pair[number, string]]() @1:27
 member x: Pair[number, string] = t1 @1:1

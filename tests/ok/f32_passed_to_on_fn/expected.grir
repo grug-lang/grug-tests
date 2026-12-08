@@ -1,2 +1,2 @@
 export a(f: number)
-    t1: number = host sin(f) @2:5
+    t1: number = sin(f) @2:5

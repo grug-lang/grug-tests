@@ -1,5 +1,5 @@
 export a()
     t1: resource = r"ok/resource_and_entity/foo.txt" @2:5
-    call host draw(t1)
+    call draw(t1)
     t2: entity = e"ok:foo" @3:5
-    call host spawn(t2)
+    call spawn(t2)

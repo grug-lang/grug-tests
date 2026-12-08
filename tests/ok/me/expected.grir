@@ -1,2 +1,2 @@
 export a()
-    call host set_d(me) @2:5
+    call set_d(me) @2:5

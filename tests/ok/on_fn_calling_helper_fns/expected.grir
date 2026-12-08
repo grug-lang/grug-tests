@@ -1,10 +1,10 @@
 export a()
-    call helper _foo() @2:5
-    call helper _bar() @3:5
+    call _foo() @2:5
+    call _bar() @3:5
 
 helper _foo()
-    call host nothing() @7:5
+    call nothing() @7:5
 
 helper _bar()
     t1: number = 42 @11:5
-    call host initialize(t1)
+    call initialize(t1)

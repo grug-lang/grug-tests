@@ -1,6 +1,6 @@
-t1: string = host get_os() @1:14
+t1: string = get_os() @1:14
 member os: string = t1 @1:1
 
 export a()
     t1: string = os @4:5
-    t2: bool = host has_string(t1)
+    t2: bool = has_string(t1)

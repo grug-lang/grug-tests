@@ -1,11 +1,11 @@
 export a()
-    call host nothing() @2:5
+    call nothing() @2:5
 L1:
     t1: bool = true @3:11
     ifnot t1 goto L2
-    call host nothing() @4:9
+    call nothing() @4:9
     goto L2 @5:9
-    call host nothing() @6:9
+    call nothing() @6:9
     goto L1 @3:11
 L2:
-    call host nothing() @8:5
+    call nothing() @8:5

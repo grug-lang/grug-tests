@@ -1,9 +1,9 @@
 export a()
     t1: entity = e"ok:foo" @2:5
-    call host spawn(t1)
+    call spawn(t1)
     t2: entity = e"ok:bar" @3:5
-    call host spawn(t2)
+    call spawn(t2)
     t3: entity = e"ok:bar" @4:5
-    call host spawn(t3)
+    call spawn(t3)
     t4: entity = e"ok:baz" @5:5
-    call host spawn(t4)
+    call spawn(t4)

@@ -2,4 +2,4 @@ export a()
     t1: number = 1 @2:5
     t2: number = 2
     t3: bool = ge t1 t2
-    call host initialize_bool(t3)
+    call initialize_bool(t3)

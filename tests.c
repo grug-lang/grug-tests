@@ -2314,7 +2314,7 @@ static bool update_grir(void) {
 
 // Writes `content` to `path`, which is relative to the tests directory.
 static void write_file(const char *path, const char *content) {
-	char prefixed[MiB];
+	static char prefixed[MiB];
 	int written = snprintf(prefixed, sizeof(prefixed), "%s/%s", tests_dir_path, path);
 	if (written < 0 || (size_t)written >= sizeof(prefixed)) {
 		fprintf(stderr, "Error: path too long: %s\n", path);

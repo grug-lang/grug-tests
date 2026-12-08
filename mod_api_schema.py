@@ -37,15 +37,83 @@ EXPLICIT_RULES: Dict[str, Rule] = {
     "optional_only_on_resource_types": ("not", 1),
 }
 
-# A `_must_be_present` case also has to say where the property belongs: the
-# schema has `description` on a class and on a static method, so without this a
-# case about the static method's description would pass by removing the
-# class's. Each value is the path segment the required error must sit under,
-# empty when any description will do.
-REQUIRED_SUBJECTS: Dict[str, Tuple[str, ...]] = {
-    "description_must_be_present": (),
-    "parameter_type_must_be_present": ("parameters",),
-    "static_method_description_must_be_present": ("static_methods",),
+# The keyword and count say what failed; this table says where, because a case
+# can otherwise pass by breaking the same keyword on an unrelated node. Each
+# pattern is the error path the case is about, with `*` matching any class,
+# method, entity or function name and any array index. Every case that goes
+# through the schema needs an entry, so a new case has to say which node its
+# error belongs to instead of accepting any node with the right keyword.
+ERROR_PATHS: Dict[str, Tuple[Tuple[str, ...], ...]] = {
+    "class_generic_name_must_be_string": (("classes", "*", "used_generics", "*", "name"),),
+    "class_must_be_object": (("classes", "*"),),
+    "class_name_must_be_type_name": (("classes",),),
+    "class_static_methods_must_be_object": (("classes", "*", "static_methods"),),
+    "classes_must_be_object": (("classes",),),
+    "constraint_implementor_generic_constraint_must_be_string": (
+        ("constraints", "*", "implementors", "*", "used_generics", "*", "constraints", "*"),
+    ),
+    "constraint_implementor_generic_constraints_must_be_array": (
+        ("constraints", "*", "implementors", "*", "used_generics", "*", "constraints"),
+    ),
+    "constraint_implementor_generic_must_be_object": (
+        ("constraints", "*", "implementors", "*", "used_generics", "*"),
+    ),
+    "constraint_implementor_must_be_object": (("constraints", "*", "implementors", "*"),),
+    "constraint_implementor_used_generics_must_be_array": (
+        ("constraints", "*", "implementors", "*", "used_generics"),
+    ),
+    "constraint_implementors_must_be_array": (("constraints", "*", "implementors"),),
+    "constraint_must_be_object": (("constraints", "*"),),
+    "constraints_must_be_object": (("constraints",),),
+    "description_must_be_present": (("classes", "*"),),
+    "description_must_be_string": (("classes", "*", "description"),),
+    "entities_must_be_object": (("entities",),),
+    "entity_methods_must_be_object": (("entities", "*", "methods"),),
+    "entity_must_be_object": (("entities", "*"),),
+    "entity_name_must_be_type_name": (("entities",),),
+    "entity_static_method_must_be_object": (("entities", "*", "static_methods", "*"),),
+    "entity_static_methods_must_be_object": (("entities", "*", "static_methods"),),
+    "export_fn_must_be_object": (("entities", "*", "export_functions", "*"),),
+    "export_function_name_must_be_export_name": (
+        ("entities", "*", "export_functions", "*", "name"),
+    ),
+    "export_functions_must_be_array": (("entities", "*", "export_functions"),),
+    "generic_constraint_must_be_string": (
+        ("host_functions", "*", "used_generics", "*", "constraints", "*"),
+    ),
+    "generic_constraints_must_be_array": (
+        ("host_functions", "*", "used_generics", "*", "constraints"),
+    ),
+    "generic_must_be_object": (("host_functions", "*", "used_generics", "*"),),
+    "grammar_name_boundaries": (("classes",),),
+    "host_fn_generic_name_must_be_string": (
+        ("host_functions", "*", "used_generics", "*", "name"),
+    ),
+    "host_fn_must_be_object": (("host_functions", "*"),),
+    "host_fn_parameters_must_be_array": (("host_functions", "*", "parameters"),),
+    "host_fn_used_generics_must_be_array": (("host_functions", "*", "used_generics"),),
+    "host_function_name_must_be_name": (("host_functions",),),
+    "host_functions_must_be_object": (("host_functions",),),
+    "method_and_static_method_names_must_be_names": (
+        ("classes", "*", "methods"),
+        ("classes", "*", "static_methods"),
+    ),
+    "method_must_be_object": (("classes", "*", "methods", "*"),),
+    "methods_must_be_object": (("classes", "*", "methods"),),
+    "name_must_not_end_with_a_newline": (("host_functions",),),
+    "optional_only_on_resource_types": (("host_functions", "*", "parameters", "*", "type"),),
+    "parameter_must_be_object": (("host_functions", "*", "parameters", "*"),),
+    "parameter_type_must_be_object": (("host_functions", "*", "parameters", "*", "type"),),
+    "parameter_type_must_be_present": (("host_functions", "*", "parameters", "*"),),
+    "root_must_be_object": ((),),
+    "static_method_description_must_be_present": (
+        ("classes", "*", "static_methods", "*"),
+    ),
+    "static_method_must_be_object": (("classes", "*", "static_methods", "*"),),
+    "type_generics_must_be_array": (("host_functions", "*", "return_type", "generics"),),
+    "type_optional_must_be_boolean": (
+        ("host_functions", "*", "parameters", "*", "type", "optional"),
+    ),
 }
 
 # This case is not valid JSON at all, so no jsonschema keyword is expected.
@@ -181,25 +249,39 @@ def is_prefix(prefix: Sequence[PathPart], path: Sequence[PathPart]) -> bool:
     return len(prefix) <= len(path) and list(path[: len(prefix)]) == list(prefix)
 
 
-def resolve_path(data: object, path: Sequence[PathPart]) -> Tuple[bool, object]:
-    """Return the value `path` reaches in `data`, and whether it reaches one."""
-    current = data
-    for part in path:
-        if isinstance(part, int):
-            if not isinstance(current, list):
-                return False, None
-            values = cast(List[Any], current)
-            if part < 0 or part >= len(values):
-                return False, None
-            current = values[part]
-        else:
-            if not isinstance(current, dict):
-                return False, None
-            mapping = cast(Dict[str, Any], current)
-            if part not in mapping:
-                return False, None
-            current = mapping[part]
-    return True, current
+def path_matches(path: Sequence[PathPart], pattern: Sequence[str]) -> bool:
+    """Say whether `path` is the location `pattern` names; `*` matches any part."""
+    if len(path) != len(pattern):
+        return False
+    return all(
+        expected == "*" or expected == part for part, expected in zip(path, pattern)
+    )
+
+
+def paths_match_expected(
+    paths: Sequence[JsonPath], patterns: Sequence[Tuple[str, ...]]
+) -> bool:
+    """Say whether the errors are exactly the locations the case expects.
+
+    Each error takes one pattern and no pattern serves two errors, so a case
+    that names two nodes cannot pass by breaking one of them twice.
+    """
+    if len(paths) != len(patterns):
+        return False
+    used = [False] * len(patterns)
+
+    def assign(index: int) -> bool:
+        if index == len(paths):
+            return True
+        for pattern_index, pattern in enumerate(patterns):
+            if not used[pattern_index] and path_matches(paths[index], pattern):
+                used[pattern_index] = True
+                if assign(index + 1):
+                    return True
+                used[pattern_index] = False
+        return False
+
+    return assign(0)
 
 
 def difference_is_covered(
@@ -312,17 +394,30 @@ def check_case(case_dir: Path, schema: Dict[str, Any]) -> CaseOutcome:
         )
         return outcome
 
+    # A case names one rule on one node, so the error has to be at that node.
+    # Without this, a class that stays a class passes `class_must_be_object` by
+    # making some other object a string, or `class_name_must_be_type_name` by
+    # adding a subtree whose own name is invalid.
+    error_paths = [list(error.absolute_path) for error in errors]
+    expected_paths = ERROR_PATHS.get(case_name)
+    if expected_paths is None:
+        outcome.failures.append(
+            f"{case_name}: has no entry in ERROR_PATHS, so nothing checks which node its "
+            "error must be at"
+        )
+        return outcome
+    if not paths_match_expected(error_paths, expected_paths):
+        outcome.failures.append(
+            f"{case_name}: the errors are at "
+            f"{', '.join(format_path(path) for path in error_paths)}, but this case expects "
+            f"{', '.join('/'.join(pattern) or '<root>' for pattern in expected_paths)}"
+        )
+        return outcome
+
     # jsonschema reports a `required` error at the containing object, so the
     # case name has to say which sibling is missing. Otherwise any missing
     # property under that object would satisfy a `_must_be_present` case.
     if expected_keyword == "required":
-        subjects = REQUIRED_SUBJECTS.get(case_name)
-        if subjects is None:
-            outcome.failures.append(
-                f"{case_name}: names a required rule but has no entry in REQUIRED_SUBJECTS, "
-                "so nothing pins the missing property to the object its name is about"
-            )
-            return outcome
         case_words = set(case_name.split("_"))
         for error in errors:
             property_name = required_property(error)
@@ -342,26 +437,6 @@ def check_case(case_dir: Path, schema: Dict[str, Any]) -> CaseOutcome:
                     f"{', '.join(sorted(case_words))}"
                 )
                 return outcome
-            path = list(error.absolute_path)
-            if subjects and not any(str(part) in subjects for part in path):
-                outcome.failures.append(
-                    f"{case_name}: the required error at {format_path(path)} is not under "
-                    f"{' or '.join(subjects)}, the object the case name says is missing "
-                    f"{property_name!r}"
-                )
-                return outcome
-
-    # An error inside a subtree the ok file does not have cannot be the case's
-    # intended failure: it is an unrelated edit that happens to raise the same
-    # keyword, and the case would pass without touching the rule it names.
-    for error in errors:
-        path = list(error.absolute_path)
-        if not resolve_path(ok_data, path)[0]:
-            outcome.failures.append(
-                f"{case_name}: the {error.validator} error at {format_path(path)} is inside a "
-                "subtree the ok file does not have, so it does not fail on the rule the case names"
-            )
-            return outcome
 
     # Every edit the err file carries must be explained by an error, so an err
     # file that collects an unrelated change does not pass on the strength of
@@ -375,7 +450,6 @@ def check_case(case_dir: Path, schema: Dict[str, Any]) -> CaseOutcome:
         )
         return outcome
 
-    error_paths = [list(error.absolute_path) for error in errors]
     for difference in differences:
         if not difference_is_covered(difference, error_paths, one_sided):
             outcome.failures.append(
@@ -393,16 +467,17 @@ def check_case(case_dir: Path, schema: Dict[str, Any]) -> CaseOutcome:
 
 
 def self_check(schema: Dict[str, Any]) -> None:
-    """Prove check_case rejects five cases that would otherwise pass.
+    """Prove check_case rejects six cases that would otherwise pass.
 
     The first arm's err file fails `required` while its name promises `pattern`.
     The second is `parameter_type_must_be_present` with the wrong property
     missing, which only the required-property check rejects. The third adds an
-    entity with a bad method name to a valid file, so the only error is inside a
-    subtree the ok file does not have. The fourth removes a class's description
-    from a case about a static method's. The fifth carries the intended
-    required error plus an unrelated description edit, which only the
-    pair-difference check rejects. The temporary tree lives under tempfile, so
+    entity with a bad method name to a valid file, so the only error is at a
+    node the case does not name. The fourth removes a class's description from
+    a case about a static method's. The fifth carries the intended required
+    error plus an unrelated description edit, which only the pair-difference
+    check rejects. The sixth makes a class's description a number in a case
+    about the class's own type. The temporary tree lives under tempfile, so
     nothing in the repository changes.
     """
     arms: Tuple[Tuple[str, Dict[str, Any], Dict[str, Any], Tuple[str, ...]], ...] = (
@@ -446,7 +521,7 @@ def self_check(schema: Dict[str, Any]) -> None:
                     }
                 },
             },
-            ("pattern", "subtree the ok file does not have"),
+            ("entities/E/methods", "expects classes"),
         ),
         (
             "static_method_description_must_be_present",
@@ -465,7 +540,7 @@ def self_check(schema: Dict[str, Any]) -> None:
                     }
                 }
             },
-            ("required", "static_methods"),
+            ("classes/Test", "static_methods"),
         ),
         (
             "parameter_type_must_be_present",
@@ -488,6 +563,12 @@ def self_check(schema: Dict[str, Any]) -> None:
                 }
             },
             ("differs at", "host_functions/test/description"),
+        ),
+        (
+            "class_must_be_object",
+            {"classes": {"Test": {"description": "Foo"}}},
+            {"classes": {"Test": {"description": 42}}},
+            ("classes/Test/description", "expects classes/*"),
         ),
     )
 

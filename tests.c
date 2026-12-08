@@ -529,6 +529,13 @@ static char runtime_error_reason[256];
 static enum grug_runtime_error_type runtime_error_type = 0;
 static char runtime_error_on_fn_name[256];
 static char runtime_error_on_fn_path[256];
+// The whole text the implementation prints for the last runtime error. It
+// needs its own buffer because `runtime_error_reason` truncates a 99-frame
+// stack overflow, and a silent cut would compare against the wrong thing.
+static char runtime_error_text[420420];
+// False when the implementation cannot produce the text, which is how the
+// smoketest's fake library behaves. Its comparison is skipped with a notice.
+static bool runtime_error_text_given = false;
 
 static bool reenter_from_error_handler = false;
 static size_t reenter_depth = 0;
@@ -1767,6 +1774,39 @@ static const char *get_expected_error(const char *expected_error_path) {
 	return expected_error;
 }
 
+// Compares the whole runtime error text captured for a test with the file
+// beside its input, so one file pins the frame list, the message and the
+// `line $ source` tail. That text is the portable contract every backend has
+// to produce, which is why it is compared and not just the reason.
+//
+// A test without a file skips the comparison, and so does an implementation
+// that gave no text at all, so the smoketest's fake library stays green
+// without inventing positions.
+static void compare_runtime_error_text(const struct runtime_error_test_data *fn_data) {
+	if (!runtime_error_text_given) {
+		fprintf(stderr, "Note: The implementation gave no runtime error text, so tests/err_runtime/%s was not compared with %s.\n", fn_data->test_name_str, fn_data->expected_error_path);
+		return;
+	}
+
+	const char *expected_error = get_expected_error(fn_data->expected_error_path);
+
+	if (expected_error[0] == '\0') {
+		fprintf(stderr, "Note: No %s exists, so tests/err_runtime/%s was not compared. The text was:\n----\n%s\n----\n", fn_data->expected_error_path, fn_data->test_name_str, runtime_error_text);
+		return;
+	}
+
+	if (!streq_normalized(runtime_error_text, expected_error)) {
+		fprintf(stderr, "\nError: The runtime error text differs from the expected text.\n");
+		fprintf(stderr, "Output:\n");
+		print_string_debug(runtime_error_text);
+
+		fprintf(stderr, "Expected:\n");
+		print_string_debug(expected_error);
+
+		fail_current_test();
+	}
+}
+
 static char impl_forgot_to_set_msg[] = "The implementation forgot to set the error_out message to NULL on success";
 
 static void run_err_spaces_test(struct grug_state *grug_state, const char *name) {
@@ -2404,6 +2444,8 @@ static void reset(void) {
 	had_runtime_error                                 = false;
 	error_handler_call_count                          = 0;
 	runtime_error_type                                = 0;
+	runtime_error_text[0]                             = '\0';
+	runtime_error_text_given                          = false;
 	game_fn_nothing_call_count                        = 0;
 	game_fn_magic_call_count                          = 0;
 	game_fn_initialize_call_count                     = 0;
@@ -3203,6 +3245,7 @@ static void rerun_err_runtime_tests(struct grug_state *grug_state) {
 			}
 
 			if (!msg) {
+				compare_runtime_error_text(fn_data);
 				destroy_entity(grug_state, entity);
 			}
 		});
@@ -3240,6 +3283,7 @@ static void run_err_runtime_tests(struct grug_state *grug_state) {
 			}
 
 			if (!msg) {
+				compare_runtime_error_text(fn_data);
 				destroy_entity(grug_state, entity);
 			}
 		});
@@ -5642,7 +5686,7 @@ static void ok_write_to_global_variable(struct grug_state* grug_state, struct gr
 	assert_number(game_fn_max_y, 69.0);
 }
 
-void grug_tests_runtime_error_handler(const char *reason, enum grug_runtime_error_type type, const char *on_fn_name, const char *on_fn_path) {
+void grug_tests_runtime_error_handler(const char *reason, enum grug_runtime_error_type type, const char *on_fn_name, const char *on_fn_path, const char *error_string) {
 	had_runtime_error = true;
 	error_handler_call_count++;
 
@@ -5650,6 +5694,19 @@ void grug_tests_runtime_error_handler(const char *reason, enum grug_runtime_erro
 	runtime_error_type = type;
 	strcpy(runtime_error_on_fn_name, on_fn_name);
 	strcpy(runtime_error_on_fn_path, on_fn_path);
+
+	if (error_string) {
+		size_t len = strlen(error_string);
+		if (len >= sizeof(runtime_error_text)) {
+			fprintf(stderr, "Error: The runtime error text is %zu bytes, more than the %zu the harness holds\n", len, sizeof(runtime_error_text));
+			exit(EXIT_FAILURE);
+		}
+		memcpy(runtime_error_text, error_string, len + 1);
+		runtime_error_text_given = true;
+	} else {
+		runtime_error_text[0] = '\0';
+		runtime_error_text_given = false;
+	}
 
 	if (reenter_from_error_handler && reenter_depth == 0) {
 		reenter_depth++;

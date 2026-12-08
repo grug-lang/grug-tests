@@ -345,11 +345,16 @@ void grug_tests_run(const char *tests_dir_path,
  * @param type Type of runtime error.
  * @param on_fn_name Name of the function where the error occurred.
  * @param on_fn_path Path to the grug source file containing the function.
+ * @param error_string The whole text the implementation prints for this
+ *        error, or NULL if the implementation cannot produce one. It is
+ *        compared with the test's `expected_error.txt`, so an
+ *        implementation that passes NULL skips that comparison.
  */
 void grug_tests_runtime_error_handler(const char *reason,
 									  enum grug_runtime_error_type type,
 									  const char *on_fn_name,
-									  const char *on_fn_path);
+									  const char *on_fn_path,
+									  const char *error_string);
 
 
 /**

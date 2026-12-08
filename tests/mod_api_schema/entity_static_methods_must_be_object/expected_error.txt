@@ -1,0 +1,1 @@
+entities/Test/static_methods: 42 is not of type 'object'

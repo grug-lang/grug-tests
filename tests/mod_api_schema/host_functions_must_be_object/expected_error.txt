@@ -1,0 +1,1 @@
+host_functions: 42 is not of type 'object'

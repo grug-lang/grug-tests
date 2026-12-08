@@ -1,0 +1,1 @@
+classes/Test/static_methods/new: 'description' is a required property

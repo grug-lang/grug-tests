@@ -1,0 +1,1 @@
+classes/Test: 'description' is a required property

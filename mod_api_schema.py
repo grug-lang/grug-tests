@@ -37,6 +37,17 @@ EXPLICIT_RULES: Dict[str, Rule] = {
     "optional_only_on_resource_types": ("not", 1),
 }
 
+# A `_must_be_present` case also has to say where the property belongs: the
+# schema has `description` on a class and on a static method, so without this a
+# case about the static method's description would pass by removing the
+# class's. Each value is the path segment the required error must sit under,
+# empty when any description will do.
+REQUIRED_SUBJECTS: Dict[str, Tuple[str, ...]] = {
+    "description_must_be_present": (),
+    "parameter_type_must_be_present": ("parameters",),
+    "static_method_description_must_be_present": ("static_methods",),
+}
+
 # This case is not valid JSON at all, so no jsonschema keyword is expected.
 JSON_DECODE_CASE = "mod_api_must_be_valid_json"
 
@@ -170,6 +181,27 @@ def is_prefix(prefix: Sequence[PathPart], path: Sequence[PathPart]) -> bool:
     return len(prefix) <= len(path) and list(path[: len(prefix)]) == list(prefix)
 
 
+def resolve_path(data: object, path: Sequence[PathPart]) -> Tuple[bool, object]:
+    """Return the value `path` reaches in `data`, and whether it reaches one."""
+    current = data
+    for part in path:
+        if isinstance(part, int):
+            if not isinstance(current, list):
+                return False, None
+            values = cast(List[Any], current)
+            if part < 0 or part >= len(values):
+                return False, None
+            current = values[part]
+        else:
+            if not isinstance(current, dict):
+                return False, None
+            mapping = cast(Dict[str, Any], current)
+            if part not in mapping:
+                return False, None
+            current = mapping[part]
+    return True, current
+
+
 def difference_is_covered(
     difference: JsonPath,
     error_paths: Sequence[JsonPath],
@@ -270,10 +302,27 @@ def check_case(case_dir: Path, schema: Dict[str, Any]) -> CaseOutcome:
         )
         return outcome
 
+    # The ok file is the reference the err file is measured against, for the
+    # error's location as much as for the edits around it.
+    try:
+        ok_data = json.loads(ok_file.read_text(encoding="utf-8"))
+    except (OSError, JSONDecodeError) as error:
+        outcome.failures.append(
+            f"{case_name}: could not read ok_mod_api.json to check where the err file differs: {error}"
+        )
+        return outcome
+
     # jsonschema reports a `required` error at the containing object, so the
     # case name has to say which sibling is missing. Otherwise any missing
     # property under that object would satisfy a `_must_be_present` case.
     if expected_keyword == "required":
+        subjects = REQUIRED_SUBJECTS.get(case_name)
+        if subjects is None:
+            outcome.failures.append(
+                f"{case_name}: names a required rule but has no entry in REQUIRED_SUBJECTS, "
+                "so nothing pins the missing property to the object its name is about"
+            )
+            return outcome
         case_words = set(case_name.split("_"))
         for error in errors:
             property_name = required_property(error)
@@ -293,18 +342,30 @@ def check_case(case_dir: Path, schema: Dict[str, Any]) -> CaseOutcome:
                     f"{', '.join(sorted(case_words))}"
                 )
                 return outcome
+            path = list(error.absolute_path)
+            if subjects and not any(str(part) in subjects for part in path):
+                outcome.failures.append(
+                    f"{case_name}: the required error at {format_path(path)} is not under "
+                    f"{' or '.join(subjects)}, the object the case name says is missing "
+                    f"{property_name!r}"
+                )
+                return outcome
+
+    # An error inside a subtree the ok file does not have cannot be the case's
+    # intended failure: it is an unrelated edit that happens to raise the same
+    # keyword, and the case would pass without touching the rule it names.
+    for error in errors:
+        path = list(error.absolute_path)
+        if not resolve_path(ok_data, path)[0]:
+            outcome.failures.append(
+                f"{case_name}: the {error.validator} error at {format_path(path)} is inside a "
+                "subtree the ok file does not have, so it does not fail on the rule the case names"
+            )
+            return outcome
 
     # Every edit the err file carries must be explained by an error, so an err
     # file that collects an unrelated change does not pass on the strength of
     # its one intended failure.
-    try:
-        ok_data = json.loads(ok_file.read_text(encoding="utf-8"))
-    except (OSError, JSONDecodeError) as error:
-        outcome.failures.append(
-            f"{case_name}: could not read ok_mod_api.json to check where the err file differs: {error}"
-        )
-        return outcome
-
     differences: List[JsonPath] = []
     one_sided: List[JsonPath] = []
     collect_differences(ok_data, err_data, [], differences, one_sided)
@@ -332,12 +393,17 @@ def check_case(case_dir: Path, schema: Dict[str, Any]) -> CaseOutcome:
 
 
 def self_check(schema: Dict[str, Any]) -> None:
-    """Prove check_case rejects two cases that would otherwise pass.
+    """Prove check_case rejects five cases that would otherwise pass.
 
     The first arm's err file fails `required` while its name promises `pattern`.
     The second is `parameter_type_must_be_present` with the wrong property
-    missing, which only the required-property check rejects. The temporary tree
-    lives under tempfile, so nothing in the repository changes.
+    missing, which only the required-property check rejects. The third adds an
+    entity with a bad method name to a valid file, so the only error is inside a
+    subtree the ok file does not have. The fourth removes a class's description
+    from a case about a static method's. The fifth carries the intended
+    required error plus an unrelated description edit, which only the
+    pair-difference check rejects. The temporary tree lives under tempfile, so
+    nothing in the repository changes.
     """
     arms: Tuple[Tuple[str, Dict[str, Any], Dict[str, Any], Tuple[str, ...]], ...] = (
         (
@@ -367,6 +433,61 @@ def self_check(schema: Dict[str, Any]) -> None:
                 }
             },
             ("required", "'name'", "type"),
+        ),
+        (
+            "class_name_must_be_type_name",
+            {"classes": {"Math": {"description": "Foo"}}},
+            {
+                "classes": {"Math": {"description": "Foo"}},
+                "entities": {
+                    "E": {
+                        "description": "Foo",
+                        "methods": {"Bad2": {"description": "Foo"}},
+                    }
+                },
+            },
+            ("pattern", "subtree the ok file does not have"),
+        ),
+        (
+            "static_method_description_must_be_present",
+            {
+                "classes": {
+                    "Test": {
+                        "description": "Foo",
+                        "static_methods": {"new": {"description": "Foo"}},
+                    }
+                }
+            },
+            {
+                "classes": {
+                    "Test": {
+                        "static_methods": {"new": {"description": "Foo"}},
+                    }
+                }
+            },
+            ("required", "static_methods"),
+        ),
+        (
+            "parameter_type_must_be_present",
+            {
+                "host_functions": {
+                    "test": {
+                        "description": "Foo",
+                        "parameters": [
+                            {"name": "input", "type": {"name": "string"}}
+                        ],
+                    }
+                }
+            },
+            {
+                "host_functions": {
+                    "test": {
+                        "description": "Bar",
+                        "parameters": [{"name": "input"}],
+                    }
+                }
+            },
+            ("differs at", "host_functions/test/description"),
         ),
     )
 

@@ -1788,12 +1788,22 @@ static void compare_runtime_error_text(const struct runtime_error_test_data *fn_
 		return;
 	}
 
-	const char *expected_error = get_expected_error(fn_data->expected_error_path);
-
-	if (expected_error[0] == '\0') {
+	// get_expected_error() exits when the file cannot be opened, and a test
+	// without a file skips the comparison, so test for one first.
+	char error_path[4096];
+	int path_len = snprintf(error_path, sizeof(error_path), "%s/%s", tests_dir_path, fn_data->expected_error_path);
+	if (path_len < 0 || (size_t)path_len >= sizeof(error_path)) {
+		fprintf(stderr, "Error: Filling error_path failed\n");
+		exit(EXIT_FAILURE);
+	}
+	FILE *expected_file = fopen(error_path, "r");
+	if (!expected_file) {
 		fprintf(stderr, "Note: No %s exists, so tests/err_runtime/%s was not compared. The text was:\n----\n%s\n----\n", fn_data->expected_error_path, fn_data->test_name_str, runtime_error_text);
 		return;
 	}
+	fclose(expected_file);
+
+	const char *expected_error = get_expected_error(fn_data->expected_error_path);
 
 	if (!streq_normalized(runtime_error_text, expected_error)) {
 		fprintf(stderr, "\nError: The runtime error text differs from the expected text.\n");
@@ -3245,9 +3255,13 @@ static void rerun_err_runtime_tests(struct grug_state *grug_state) {
 			}
 
 			if (!msg) {
-				compare_runtime_error_text(fn_data);
 				destroy_entity(grug_state, entity);
 			}
+
+			// A member scope error happens inside create_entity(), which
+			// reports it as an error, so the text is compared even then: the
+			// error handler saw it and the test's assertions account for it.
+			compare_runtime_error_text(fn_data);
 		});
 
 		destroy_grug_file(grug_state, fn_data->file);
@@ -3283,9 +3297,13 @@ static void run_err_runtime_tests(struct grug_state *grug_state) {
 			}
 
 			if (!msg) {
-				compare_runtime_error_text(fn_data);
 				destroy_entity(grug_state, entity);
 			}
+
+			// A member scope error happens inside create_entity(), which
+			// reports it as an error, so the text is compared even then: the
+			// error handler saw it and the test's assertions account for it.
+			compare_runtime_error_text(fn_data);
 		});
 	}
 }
@@ -5979,6 +5997,10 @@ static void runtime_error_reentrant_error_handler(struct grug_state* grug_state,
 }
 
 static void runtime_error_reentrant_error_handler_second_error(struct grug_state* grug_state, struct grug_entity_id* entity) {
+	// This test triggers two errors: a() calls cause_game_fn_error(), and the
+	// handler reenter calls b(), which errors again. The expected_error.txt
+	// beside this test pins the last one, the error in b(), because that is
+	// the text the handler captured last.
 	assert_call_count(cause_game_fn_error, 0);
 	assert_call_count(nothing, 0);
 	assert_call_count(say, 0);

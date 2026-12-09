@@ -1,0 +1,1 @@
+classes/Creature/used_generics/0/name: 'T' does not match '^\\$[a-zA-Z0-9_]+(?![\\s\\S])'

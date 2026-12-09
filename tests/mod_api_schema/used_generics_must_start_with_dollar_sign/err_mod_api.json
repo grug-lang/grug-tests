@@ -1,0 +1,12 @@
+{
+    "classes": {
+        "Creature": {
+            "description": "Example",
+            "used_generics": [
+                {
+                    "name": "T"
+                }
+            ]
+        }
+    }
+}

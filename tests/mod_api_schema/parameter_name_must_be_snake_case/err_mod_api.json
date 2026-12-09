@@ -1,0 +1,15 @@
+{
+    "host_functions": {
+        "spawn": {
+            "description": "Example",
+            "parameters": [
+                {
+                    "name": "EntityId",
+                    "type": {
+                        "name": "id"
+                    }
+                }
+            ]
+        }
+    }
+}

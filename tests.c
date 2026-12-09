@@ -1940,6 +1940,7 @@ static void run_mod_api_schema_test(const char *name) {
 }
 
 static void run_mod_api_schema_tests(void) {
+	run_mod_api_schema_test("class_key_must_be_pascal_case");
 	run_mod_api_schema_test("class_generic_name_must_be_string");
 	run_mod_api_schema_test("class_must_be_object");
 	run_mod_api_schema_test("class_static_methods_must_be_object");
@@ -1955,12 +1956,14 @@ static void run_mod_api_schema_tests(void) {
 	run_mod_api_schema_test("description_must_be_present");
 	run_mod_api_schema_test("description_must_be_string");
 	run_mod_api_schema_test("entities_must_be_object");
+	run_mod_api_schema_test("entity_key_must_be_pascal_case");
 	run_mod_api_schema_test("entity_methods_must_be_object");
 	run_mod_api_schema_test("entity_must_be_object");
 	run_mod_api_schema_test("entity_static_method_must_be_object");
 	run_mod_api_schema_test("entity_static_methods_must_be_object");
 	run_mod_api_schema_test("export_fn_must_be_object");
 	run_mod_api_schema_test("export_functions_must_be_array");
+	run_mod_api_schema_test("export_fn_name_must_be_snake_case");
 	run_mod_api_schema_test("generic_constraint_must_be_string");
 	run_mod_api_schema_test("generic_constraints_must_be_array");
 	run_mod_api_schema_test("generic_must_be_object");
@@ -1969,11 +1972,14 @@ static void run_mod_api_schema_tests(void) {
 	run_mod_api_schema_test("host_fn_parameters_must_be_array");
 	run_mod_api_schema_test("host_fn_used_generics_must_be_array");
 	run_mod_api_schema_test("host_functions_must_be_object");
+	run_mod_api_schema_test("host_fn_key_must_be_snake_case");
 	run_mod_api_schema_test("method_must_be_object");
 	run_mod_api_schema_test("methods_must_be_object");
+	run_mod_api_schema_test("method_key_must_be_snake_case");
 	run_mod_api_schema_test("mod_api_must_be_valid_json");
 	run_mod_api_schema_test("optional_only_on_resource_types");
 	run_mod_api_schema_test("parameter_must_be_object");
+	run_mod_api_schema_test("parameter_name_must_be_snake_case");
 	run_mod_api_schema_test("parameter_type_must_be_object");
 	run_mod_api_schema_test("parameter_type_must_be_present");
 	run_mod_api_schema_test("root_must_be_object");
@@ -1981,6 +1987,8 @@ static void run_mod_api_schema_tests(void) {
 	run_mod_api_schema_test("static_method_must_be_object");
 	run_mod_api_schema_test("type_generics_must_be_array");
 	run_mod_api_schema_test("type_optional_must_be_boolean");
+	run_mod_api_schema_test("type_name_must_be_strictly_validated");
+	run_mod_api_schema_test("used_generics_must_start_with_dollar_sign");
 }
 
 static void run_mod_api_semantic_test(const char *name) {
@@ -2025,7 +2033,6 @@ static void run_mod_api_semantic_test(const char *name) {
 static void run_mod_api_semantic_tests(void) {
 	run_mod_api_semantic_test("cannot_have_generic_on_undeclared_class");
 	run_mod_api_semantic_test("class_cannot_have_same_name_as_entity");
-	run_mod_api_semantic_test("class_generic_name_must_begin_with_$");
 	run_mod_api_semantic_test("constraint_implementor_cannot_be_entity");
 	run_mod_api_semantic_test("constraint_implementor_cannot_be_resource");
 	run_mod_api_semantic_test("constraint_implementor_generic_constraint_must_be_declared");
@@ -2039,7 +2046,6 @@ static void run_mod_api_semantic_tests(void) {
 	run_mod_api_semantic_test("generic_type_must_implement_constraint");
 	run_mod_api_semantic_test("host_fn_cannot_return_entity");
 	run_mod_api_semantic_test("host_fn_cannot_return_resource");
-	run_mod_api_semantic_test("host_fn_generic_name_must_begin_with_$");
 	run_mod_api_semantic_test("method_type_must_have_declared_generic_count");
 	run_mod_api_semantic_test("number_of_generics_on_class_must_match");
 	run_mod_api_semantic_test("resource_nested_in_constrained_type");

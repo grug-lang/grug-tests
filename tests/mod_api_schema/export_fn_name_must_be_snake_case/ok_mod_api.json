@@ -1,0 +1,13 @@
+{
+    "entities": {
+        "Creature": {
+            "description": "Example",
+            "export_functions": [
+                {
+                    "name": "run",
+                    "description": "Example"
+                }
+            ]
+        }
+    }
+}

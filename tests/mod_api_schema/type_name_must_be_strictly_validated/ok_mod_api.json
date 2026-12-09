@@ -1,0 +1,10 @@
+{
+    "host_functions": {
+        "spawn": {
+            "description": "Example",
+            "return_type": {
+                "name": "MyType"
+            }
+        }
+    }
+}

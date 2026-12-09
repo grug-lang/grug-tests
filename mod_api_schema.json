@@ -163,7 +163,8 @@
             "additionalProperties": false,
             "properties": {
                 "name": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "^\\$[a-zA-Z0-9_]+(?![\\s\\S])"
                 },
                 "constraints": {
                     "type": "array",
@@ -214,7 +215,8 @@
                 "additionalProperties": false,
                 "properties": {
                     "name": {
-                        "type": "string"
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]*(?![\\s\\S])"
                     },
                     "type": {
                         "$ref": "#/definitions/type"
@@ -244,7 +246,12 @@
             "additionalProperties": false,
             "properties": {
                 "name": {
-                    "type": "string"
+                    "type": "string",
+                    "anyOf": [
+                        { "enum": ["number", "bool", "string", "id", "resource", "entity"] },
+                        { "pattern": "^[A-Z][a-zA-Z0-9]*(?![\\s\\S])" },
+                        { "pattern": "^\\$[a-zA-Z0-9_]+(?![\\s\\S])" }
+                    ]
                 },
                 "used_generics": {
                     "$ref": "#/definitions/usedGenericsArray"

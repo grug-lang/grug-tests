@@ -1,0 +1,1 @@
+host_functions: '_spawn' does not match '^[a-z][a-z0-9_]*(?![\\s\\S])'

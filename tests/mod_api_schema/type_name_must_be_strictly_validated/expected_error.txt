@@ -1,0 +1,1 @@
+host_functions/spawn/return_type/name: 'myType' is not valid under any of the given schemas

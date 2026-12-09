@@ -1,0 +1,12 @@
+{
+    "classes": {
+        "Creature": {
+            "description": "Example",
+            "methods": {
+                "run": {
+                    "description": "Example"
+                }
+            }
+        }
+    }
+}

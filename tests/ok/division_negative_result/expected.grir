@@ -1,0 +1,6 @@
+export a()
+    t1: number = 5 @2:5
+    t2: number = neg t1
+    t3: number = 2
+    t4: number = div t2 t3
+    initialize(t4)

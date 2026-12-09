@@ -1,0 +1,6 @@
+export a()
+    t1: number = 42 @2:5
+    _foo(t1)
+
+helper _foo(n: number)
+    initialize(n) @6:5

@@ -1,0 +1,6 @@
+export a()
+    t1: number = 8 @2:5
+    t2: id = with_capacity(t1) @2:30
+    local x: id = t2 @2:5
+    t3: number = 42 @3:7
+    push(x, t3)

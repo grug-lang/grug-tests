@@ -1,0 +1,3 @@
+    called from a (err_runtime/on_fn_errors_after_it_calls_other_on_fn/input-E.grug:3:5)
+Runtime Error: cause_game_fn_error(): Example game function error
+3 $ cause_game_fn_error()

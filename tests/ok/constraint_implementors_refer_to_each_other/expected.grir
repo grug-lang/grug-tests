@@ -1,0 +1,5 @@
+export a()
+    t1: number = 1 @2:5
+    show[number](t1)
+    t2: bool = true @3:5
+    show[bool](t2)

@@ -1,0 +1,8 @@
+export a() {
+    initialize(_f(12))
+}
+
+local _f(t1: number) number {
+    t2: number = 1
+    return t1 + t2
+}

@@ -1,0 +1,70 @@
+[
+    {
+        "name": "a",
+        "statements": [
+            {
+                "arguments": [
+                    {
+                        "arguments": [
+                            {
+                                "type": "NUMBER_EXPR",
+                                "value": "12"
+                            }
+                        ],
+                        "name": "_f",
+                        "type": "CALL_EXPR"
+                    }
+                ],
+                "name": "initialize",
+                "type": "CALL_STATEMENT"
+            }
+        ],
+        "type": "EXPORT_FN"
+    },
+    {
+        "type": "EMPTY_LINE_STATEMENT"
+    },
+    {
+        "name": "_f",
+        "parameters": [
+            {
+                "name": "t1",
+                "type": {
+                    "name": "number"
+                }
+            }
+        ],
+        "return_type": {
+            "name": "number"
+        },
+        "statements": [
+            {
+                "assignment": {
+                    "type": "NUMBER_EXPR",
+                    "value": "1"
+                },
+                "name": "t2",
+                "type": "VARIABLE_STATEMENT",
+                "variable_type": {
+                    "name": "number"
+                }
+            },
+            {
+                "expr": {
+                    "left_expr": {
+                        "str": "t1",
+                        "type": "IDENTIFIER_EXPR"
+                    },
+                    "operator": "PLUS_TOKEN",
+                    "right_expr": {
+                        "str": "t2",
+                        "type": "IDENTIFIER_EXPR"
+                    },
+                    "type": "BINARY_EXPR"
+                },
+                "type": "RETURN_STATEMENT"
+            }
+        ],
+        "type": "LOCAL_FN"
+    }
+]

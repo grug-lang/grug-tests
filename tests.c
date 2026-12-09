@@ -406,6 +406,7 @@ static update_t                update;
 static get_updated_resources_t get_updated_resources;
 static call_export_fn_t        call_export_fn;
 static grug_to_json_t          grug_to_json;
+static grug_to_grir_t          grug_to_grir;
 static json_to_grug_t          json_to_grug;
 static game_fn_error_t         game_fn_error;
 
@@ -435,6 +436,18 @@ struct runtime_error_test_data {
 };
 static struct runtime_error_test_data runtime_error_test_datas[420420];
 static size_t err_runtime_test_datas_size;
+
+// A test whose result differs between safe and unsafe mode, so it is run once
+// in each and asserts both outcomes from the mode it is given. Every check it
+// exercises is one of the three unsafe mode skips, which is the only thing that
+// may differ between the two runs.
+struct mode_test_data {
+	void (*run)(struct grug_state* grug_state, struct grug_entity_id* entity, bool safe_mode);
+	const char *test_name_str;
+	const char *grug_path;
+};
+static struct mode_test_data mode_test_datas[420420];
+static size_t mode_test_datas_size;
 
 #pragma GCC diagnostic push
 #ifdef __clang__
@@ -516,6 +529,13 @@ static char runtime_error_reason[256];
 static enum grug_runtime_error_type runtime_error_type = 0;
 static char runtime_error_on_fn_name[256];
 static char runtime_error_on_fn_path[256];
+// The whole text the implementation prints for the last runtime error. It
+// needs its own buffer because `runtime_error_reason` truncates a 99-frame
+// stack overflow, and a silent cut would compare against the wrong thing.
+static char runtime_error_text[420420];
+// False when the implementation cannot produce the text, which is how the
+// smoketest's fake library behaves. Its comparison is skipped with a notice.
+static bool runtime_error_text_given = false;
 
 static bool reenter_from_error_handler = false;
 static size_t reenter_depth = 0;
@@ -1677,6 +1697,16 @@ static void print_string_debug(const char* str) {
 	}\
 } while (0)
 
+#define ADD_TEST_MODE(test_name, entity_type) do {\
+	if (is_whitelisted_test(#test_name)) {\
+		mode_test_datas[mode_test_datas_size++] = (struct mode_test_data){\
+			.run = mode_##test_name,\
+			.test_name_str = #test_name,\
+			.grug_path = "mode/"#test_name "/input-"entity_type".grug",\
+		};\
+	}\
+} while (0)
+
 // This is the Fisher-Yates shuffle:
 // https://en.wikipedia.org/wiki/Fisher%E2%80%93Yates_shuffle
 // https://blog.codinghorror.com/the-danger-of-naivete/
@@ -1742,6 +1772,49 @@ static const char *get_expected_error(const char *expected_error_path) {
 	}
 
 	return expected_error;
+}
+
+// Compares the whole runtime error text captured for a test with the file
+// beside its input, so one file pins the frame list, the message and the
+// `line $ source` tail. That text is the portable contract every backend has
+// to produce, which is why it is compared and not just the reason.
+//
+// A test without a file skips the comparison, and so does an implementation
+// that gave no text at all, so the smoketest's fake library stays green
+// without inventing positions.
+static void compare_runtime_error_text(const struct runtime_error_test_data *fn_data) {
+	if (!runtime_error_text_given) {
+		fprintf(stderr, "Note: The implementation gave no runtime error text, so tests/err_runtime/%s was not compared with %s.\n", fn_data->test_name_str, fn_data->expected_error_path);
+		return;
+	}
+
+	// get_expected_error() exits when the file cannot be opened, and a test
+	// without a file skips the comparison, so test for one first.
+	char error_path[4096];
+	int path_len = snprintf(error_path, sizeof(error_path), "%s/%s", tests_dir_path, fn_data->expected_error_path);
+	if (path_len < 0 || (size_t)path_len >= sizeof(error_path)) {
+		fprintf(stderr, "Error: Filling error_path failed\n");
+		exit(EXIT_FAILURE);
+	}
+	FILE *expected_file = fopen(error_path, "r");
+	if (!expected_file) {
+		fprintf(stderr, "Note: No %s exists, so tests/err_runtime/%s was not compared. The text was:\n----\n%s\n----\n", fn_data->expected_error_path, fn_data->test_name_str, runtime_error_text);
+		return;
+	}
+	fclose(expected_file);
+
+	const char *expected_error = get_expected_error(fn_data->expected_error_path);
+
+	if (!streq_normalized(runtime_error_text, expected_error)) {
+		fprintf(stderr, "\nError: The runtime error text differs from the expected text.\n");
+		fprintf(stderr, "Output:\n");
+		print_string_debug(runtime_error_text);
+
+		fprintf(stderr, "Expected:\n");
+		print_string_debug(expected_error);
+
+		fail_current_test();
+	}
 }
 
 static char impl_forgot_to_set_msg[] = "The implementation forgot to set the error_out message to NULL on success";
@@ -2247,35 +2320,88 @@ static void assert_jsons_are_equal(const char *actual_json, const char *expected
 	cJSON_Delete(act);
 }
 
-static char *get_expected_json_path(const char *grug_path) {
-	static char expected_json_path[MiB] = {0};
+static char *get_expected_path(const char *grug_path, const char *filename) {
+	static char expected_path[MiB] = {0};
 	size_t grug_path_len = strlen(grug_path) + 1;
-	if (grug_path_len >= sizeof(expected_json_path)) {
+	if (grug_path_len >= sizeof(expected_path)) {
 		fprintf(stderr, "Error: grug_path too long\n");
 		exit(EXIT_FAILURE);
 	}
-	memcpy(expected_json_path, grug_path, grug_path_len);
+	memcpy(expected_path, grug_path, grug_path_len);
 		
-	// Find the last slash to replace the filename with expected.json
-	char *last_slash = strrchr(expected_json_path, '/');
+	// Find the last slash to replace the filename with `filename`
+	char *last_slash = strrchr(expected_path, '/');
 	assert(last_slash);
 
 	// Truncate after the slash
 	*(last_slash + 1) = '\0';
 	
-	const char *filename = "expected.json";
-	size_t dir_len = strlen(expected_json_path);
+	size_t dir_len = strlen(expected_path);
 	size_t file_len = strlen(filename);
 	
-	if (dir_len + file_len >= sizeof(expected_json_path)) {
-		fprintf(stderr, "Error: expected_json_path buffer overflow\n");
+	if (dir_len + file_len >= sizeof(expected_path)) {
+		fprintf(stderr, "Error: expected_path buffer overflow\n");
 		exit(EXIT_FAILURE);
 	}
 	
 	// Use memcpy for the static string replacement
-	memcpy(expected_json_path + dir_len, filename, file_len + 1);
+	memcpy(expected_path + dir_len, filename, file_len + 1);
 
-	return expected_json_path;
+	return expected_path;
+}
+
+// Whether `GRUG_UPDATE_GRIR` asks this run to write each generated IR over the
+// `expected.grir` beside the test instead of comparing with it. Regenerate the
+// files from grug-rs with:
+//
+//	GRUG_UPDATE_GRIR=1 cargo test --test grug_tests
+//
+// then review the diff, since a wrong emitter would rewrite every file.
+static bool update_grir(void) {
+	const char *value = getenv("GRUG_UPDATE_GRIR");
+	return value != NULL && value[0] != '\0' && strcmp(value, "0") != 0;
+}
+
+// Writes `content` to `path`, which is relative to the tests directory.
+static void write_file(const char *path, const char *content) {
+	static char prefixed[MiB];
+	int written = snprintf(prefixed, sizeof(prefixed), "%s/%s", tests_dir_path, path);
+	if (written < 0 || (size_t)written >= sizeof(prefixed)) {
+		fprintf(stderr, "Error: path too long: %s\n", path);
+		exit(EXIT_FAILURE);
+	}
+
+	FILE *file = fopen(prefixed, "wb");
+	if (!file) {
+		perror(prefixed);
+		exit(EXIT_FAILURE);
+	}
+
+	size_t content_len = strlen(content);
+	if (fwrite(content, 1, content_len, file) != content_len) {
+		fprintf(stderr, "Error: could not write %s\n", prefixed);
+		exit(EXIT_FAILURE);
+	}
+
+	if (fclose(file) == EOF) {
+		perror(prefixed);
+		exit(EXIT_FAILURE);
+	}
+}
+
+static void assert_grirs_are_equal(const char *actual_grir, const char *expected_grir_path) {
+	static uint8_t expected_grir[MiB];
+	size_t expected_grir_len = read_file(expected_grir_path, expected_grir);
+	expected_grir[expected_grir_len] = '\0';
+
+	if (!streq(actual_grir, (const char *)expected_grir)) {
+		fprintf(stderr, "\nError: The generated IR differs from %s\n", expected_grir_path);
+		fprintf(stderr, "Actual:\n");
+		print_string_debug(actual_grir);
+		fprintf(stderr, "Expected:\n");
+		print_string_debug((const char *)expected_grir);
+		fail_current_test();
+	}
 }
 
 static void diff_roundtrip(
@@ -2292,7 +2418,7 @@ static void diff_roundtrip(
 		fail_current_test();
 	}
 
-	assert_jsons_are_equal(json_buf, get_expected_json_path(grug_path));
+	assert_jsons_are_equal(json_buf, get_expected_path(grug_path, "expected.json"));
 
 	static char applied_buf[MiB];
 	if (json_to_grug(grug_state, json_buf, applied_buf, sizeof(applied_buf))) {
@@ -2310,12 +2436,26 @@ static void diff_roundtrip(
 
 		fail_current_test();
 	}
+
+	static char grir_buf[MiB];
+	if (grug_to_grir(grug_state, grug_path, (char*)grug_path_bytes, grir_buf, sizeof(grir_buf))) {
+		fprintf(stderr, "Error: Failed to dump file IR\n");
+		fail_current_test();
+	}
+
+	if (update_grir()) {
+		write_file(get_expected_path(grug_path, "expected.grir"), grir_buf);
+	} else {
+		assert_grirs_are_equal(grir_buf, get_expected_path(grug_path, "expected.grir"));
+	}
 }
 
 static void reset(void) {
 	had_runtime_error                                 = false;
 	error_handler_call_count                          = 0;
 	runtime_error_type                                = 0;
+	runtime_error_text[0]                             = '\0';
+	runtime_error_text_given                          = false;
 	game_fn_nothing_call_count                        = 0;
 	game_fn_magic_call_count                          = 0;
 	game_fn_initialize_call_count                     = 0;
@@ -3117,6 +3257,11 @@ static void rerun_err_runtime_tests(struct grug_state *grug_state) {
 			if (!msg) {
 				destroy_entity(grug_state, entity);
 			}
+
+			// A member scope error happens inside create_entity(), which
+			// reports it as an error, so the text is compared even then: the
+			// error handler saw it and the test's assertions account for it.
+			compare_runtime_error_text(fn_data);
 		});
 
 		destroy_grug_file(grug_state, fn_data->file);
@@ -3154,8 +3299,104 @@ static void run_err_runtime_tests(struct grug_state *grug_state) {
 			if (!msg) {
 				destroy_entity(grug_state, entity);
 			}
+
+			// A member scope error happens inside create_entity(), which
+			// reports it as an error, so the text is compared even then: the
+			// error handler saw it and the test's assertions account for it.
+			compare_runtime_error_text(fn_data);
 		});
 	}
+}
+
+// Runs every mode test once in safe mode and once in unsafe mode, which is the
+// only pair of runs whose expected outcomes differ. The two states differ in
+// nothing else, so a difference here is exactly one of the three checks unsafe
+// mode skips.
+static void run_mode_tests(struct grug_state *grug_state, bool safe_mode) {
+	for (volatile size_t i = 0; i < mode_test_datas_size; i++) {
+		struct mode_test_data* fn_data = &mode_test_datas[i];
+
+		printf("Running tests/mode/%s in %s mode...\n", fn_data->test_name_str, safe_mode ? "safe" : "unsafe");
+		fflush(stdout);
+		reset();
+
+		// One test's result differs between the modes, so each run is recorded
+		// as its own test rather than overwriting the other's result
+		char tracked_name[192];
+		snprintf(tracked_name, sizeof(tracked_name), "%s (%s mode)", fn_data->test_name_str, safe_mode ? "safe" : "unsafe");
+
+		RUN_TRACKED_TEST("mode", tracked_name, {
+			struct grug_file_id* file = prologue(grug_state, fn_data->grug_path);
+
+			diff_roundtrip(grug_state, fn_data->grug_path);
+
+			const char *msg = impl_forgot_to_set_msg;
+			struct grug_entity_id* entity = create_entity(grug_state, file, &msg);
+			if (msg) {
+				fprintf(stderr, "Error creating entity: %s\n", msg);
+				fail_current_test();
+			}
+
+			current_entity = entity;
+			current_file = file;
+			fn_data->run(grug_state, entity, safe_mode);
+
+			destroy_entity(grug_state, entity);
+			destroy_grug_file(grug_state, file);
+		});
+	}
+}
+
+// Safe mode stops the loop at the time limit, so the call after it never runs.
+// Unsafe mode skips that check, so the loop runs out and the file finishes.
+static void mode_time_limit(struct grug_state* grug_state, struct grug_entity_id* entity, bool safe_mode) {
+	call_export_fn_argless(grug_state, entity, "a");
+
+	assert_call_count(say, safe_mode ? 0 : 1);
+
+	if (safe_mode) {
+		assert_true(had_runtime_error);
+		assert_error_handler_call_count(1);
+		assert_runtime_error_type(GRUG_ON_FN_TIME_LIMIT_EXCEEDED);
+		assert_string(runtime_error_on_fn_path, "mode/time_limit/input-D.grug");
+	} else {
+		assert_false(had_runtime_error);
+		assert_error_handler_call_count(0);
+	}
+}
+
+// The same for the recursion limit: safe mode stops the recursion and unsafe
+// mode runs all 5000 frames.
+static void mode_stack_overflow(struct grug_state* grug_state, struct grug_entity_id* entity, bool safe_mode) {
+	call_export_fn_argless(grug_state, entity, "a");
+
+	assert_call_count(say, safe_mode ? 0 : 1);
+
+	if (safe_mode) {
+		assert_true(had_runtime_error);
+		assert_error_handler_call_count(1);
+		assert_runtime_error_type(GRUG_ON_FN_STACK_OVERFLOW);
+		assert_string(runtime_error_on_fn_path, "mode/stack_overflow/input-D.grug");
+	} else {
+		assert_false(had_runtime_error);
+		assert_error_handler_call_count(0);
+	}
+}
+
+// The third check: a host function error is reported in both modes, since
+// unsafe mode only drops the unwinding. Safe mode stops the script at the
+// erroring call, so `say` after it never runs, and unsafe mode carries on with
+// the value the host function returned.
+static void mode_game_fn_error(struct grug_state* grug_state, struct grug_entity_id* entity, bool safe_mode) {
+	call_export_fn_argless(grug_state, entity, "a");
+
+	assert_call_count(cause_game_fn_error, 1);
+	assert_true(had_runtime_error);
+	assert_error_handler_call_count(1);
+	assert_runtime_error_type(GRUG_ON_FN_GAME_FN_ERROR);
+	assert_string(runtime_error_on_fn_path, "mode/game_fn_error/input-D.grug");
+
+	assert_call_count(say, safe_mode ? 0 : 1);
 }
 
 static void run_ok_tests(struct grug_state *grug_state) {
@@ -4657,6 +4898,14 @@ static void ok_on_fn_overwriting_param(struct grug_state* grug_state, struct gru
 	assert_number(game_fn_sin_x, 30.0);
 }
 
+static void ok_on_fn_parameter_named_like_a_temp(struct grug_state* grug_state, struct grug_entity_id* entity) {
+	assert_call_count(initialize, 0);
+	call_export_fn_argless(grug_state, entity, "a");
+	assert_call_count(initialize, 1);
+
+	assert_number(game_fn_initialize_x, 13.0);
+}
+
 static void ok_on_fn_passing_argument_to_helper_fn(struct grug_state* grug_state, struct grug_entity_id* entity) {
 	assert_call_count(initialize, 0);
 	call_export_fn_argless(grug_state, entity, "a");
@@ -5463,7 +5712,7 @@ static void ok_write_to_global_variable(struct grug_state* grug_state, struct gr
 	assert_number(game_fn_max_y, 69.0);
 }
 
-void grug_tests_runtime_error_handler(const char *reason, enum grug_runtime_error_type type, const char *on_fn_name, const char *on_fn_path) {
+void grug_tests_runtime_error_handler(const char *reason, enum grug_runtime_error_type type, const char *on_fn_name, const char *on_fn_path, const char *error_string) {
 	had_runtime_error = true;
 	error_handler_call_count++;
 
@@ -5471,6 +5720,19 @@ void grug_tests_runtime_error_handler(const char *reason, enum grug_runtime_erro
 	runtime_error_type = type;
 	strcpy(runtime_error_on_fn_name, on_fn_name);
 	strcpy(runtime_error_on_fn_path, on_fn_path);
+
+	if (error_string) {
+		size_t len = strlen(error_string);
+		if (len >= sizeof(runtime_error_text)) {
+			fprintf(stderr, "Error: The runtime error text is %zu bytes, more than the %zu the harness holds\n", len, sizeof(runtime_error_text));
+			exit(EXIT_FAILURE);
+		}
+		memcpy(runtime_error_text, error_string, len + 1);
+		runtime_error_text_given = true;
+	} else {
+		runtime_error_text[0] = '\0';
+		runtime_error_text_given = false;
+	}
 
 	if (reenter_from_error_handler && reenter_depth == 0) {
 		reenter_depth++;
@@ -5743,6 +6005,10 @@ static void runtime_error_reentrant_error_handler(struct grug_state* grug_state,
 }
 
 static void runtime_error_reentrant_error_handler_second_error(struct grug_state* grug_state, struct grug_entity_id* entity) {
+	// This test triggers two errors: a() calls cause_game_fn_error(), and the
+	// handler reenter calls b(), which errors again. The expected_error.txt
+	// beside this test pins the last one, the error in b(), because that is
+	// the text the handler captured last.
 	assert_call_count(cause_game_fn_error, 0);
 	assert_call_count(nothing, 0);
 	assert_call_count(say, 0);
@@ -6272,6 +6538,7 @@ static void add_ok_tests(void) {
 	ADD_TEST_OK(on_fn_calling_no_game_fn_but_with_addition, "D");
 	ADD_TEST_OK(on_fn_calling_no_game_fn_but_with_global, "D");
 	ADD_TEST_OK(on_fn_overwriting_param, "S");
+	ADD_TEST_OK(on_fn_parameter_named_like_a_temp, "D");
 	ADD_TEST_OK(on_fn_passing_argument_to_helper_fn, "D");
 	ADD_TEST_OK(on_fn_passing_magic_to_initialize, "D");
 	ADD_TEST_OK(on_fn_three, "J");
@@ -6351,6 +6618,12 @@ static void add_ok_tests(void) {
 	ADD_TEST_OK(void_function_early_return, "D");
 	ADD_TEST_OK(while_false, "D");
 	ADD_TEST_OK(write_to_global_variable, "D");
+}
+
+static void add_mode_tests(void) {
+	ADD_TEST_MODE(time_limit, "D");
+	ADD_TEST_MODE(stack_overflow, "D");
+	ADD_TEST_MODE(game_fn_error, "D");
 }
 
 static void add_runtime_error_tests(void) {
@@ -6544,6 +6817,7 @@ void grug_tests_run(
 	get_updated_resources      = vtable.get_updated_resources; assert(get_updated_resources);
 	call_export_fn             = vtable.call_export_fn; assert(call_export_fn);
 	grug_to_json               = vtable.grug_to_json; assert(grug_to_json);
+	grug_to_grir               = vtable.grug_to_grir; assert(grug_to_grir);
 	json_to_grug               = vtable.json_to_grug; assert(json_to_grug);
 	game_fn_error              = vtable.game_fn_error; assert(game_fn_error);
 
@@ -6574,6 +6848,7 @@ void grug_tests_run(
 
 	add_error_tests();
 	add_runtime_error_tests();
+	add_mode_tests();
 	add_ok_tests();
 
 #ifdef SHUFFLES
@@ -6609,6 +6884,11 @@ void grug_tests_run(
 	test_code_reloading_empty_file();
 	test_code_reloading_new_file();
 	test_resource_reloading();
+
+	// The mode tests are the ones that differ between the two states, so they
+	// run in both instead of only in the unsafe one
+	run_mode_tests(grug_state, true);
+	run_mode_tests(unsafe_grug_state, false);
 
 	run_err_spaces_tests(unsafe_grug_state);
 	run_err_tests(unsafe_grug_state);

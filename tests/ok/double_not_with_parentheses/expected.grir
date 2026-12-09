@@ -1,0 +1,5 @@
+export a()
+    t1: bool = true @2:5
+    t2: bool = not t1
+    t3: bool = not t2
+    initialize_bool(t3)

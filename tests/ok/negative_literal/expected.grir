@@ -1,0 +1,4 @@
+export a()
+    t1: number = 42 @2:5
+    t2: number = neg t1
+    initialize(t2)

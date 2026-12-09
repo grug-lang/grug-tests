@@ -1,0 +1,7 @@
+export a()
+    t1: number = 1 @2:5
+    t2: id = box[number](t1) @2:22
+    local x: id = t2 @2:5
+    t3: string = "two" @3:5
+    t4: id = box[string](t3) @3:22
+    local y: id = t4 @3:5

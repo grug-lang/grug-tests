@@ -1,0 +1,6 @@
+t1: id = get_position(me) @1:17
+member pos: id = t1 @1:1
+
+export a()
+    t1: id = pos @4:5
+    set_position(t1)

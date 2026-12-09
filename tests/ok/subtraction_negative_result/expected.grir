@@ -1,0 +1,5 @@
+export a()
+    t1: number = 2 @2:5
+    t2: number = 5
+    t3: number = sub t1 t2
+    initialize(t3)

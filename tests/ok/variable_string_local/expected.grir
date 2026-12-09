@@ -1,0 +1,4 @@
+export a()
+    t1: string = "foo" @2:5
+    local message: string = t1
+    say(message) @4:5

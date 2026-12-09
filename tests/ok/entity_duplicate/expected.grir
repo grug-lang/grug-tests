@@ -1,0 +1,9 @@
+export a()
+    t1: string = e"ok:foo" @2:5
+    spawn(t1)
+    t2: string = e"ok:bar" @3:5
+    spawn(t2)
+    t3: string = e"ok:bar" @4:5
+    spawn(t3)
+    t4: string = e"ok:baz" @5:5
+    spawn(t4)

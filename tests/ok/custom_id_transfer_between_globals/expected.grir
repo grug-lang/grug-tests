@@ -1,0 +1,8 @@
+t1: id = get_opponent() @1:17
+member foo: id = t1 @1:1
+t2: id = foo @2:1
+member bar: id = t2
+
+export a()
+    t1: id = bar @5:5
+    set_opponent(t1)

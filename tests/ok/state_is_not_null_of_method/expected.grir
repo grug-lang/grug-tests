@@ -1,0 +1,7 @@
+export a()
+    _foo() @2:5
+
+helper _foo()
+    t1: id = utils() @6:16
+    local u: id = t1 @6:5
+    assert_state_is_not_null(u) @7:7

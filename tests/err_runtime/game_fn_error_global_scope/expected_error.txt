@@ -1,0 +1,3 @@
+    called from init_globals (err_runtime/game_fn_error_global_scope/input-A.grug:1:11)
+Runtime Error: cause_game_fn_error(): Example game function error
+1 $ b: bool = cause_game_fn_error()

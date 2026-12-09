@@ -1,0 +1,4 @@
+export a()
+    t1: number = 4 @2:5
+    local x: number = t1
+    t2: number = sin(x) @3:5

@@ -1,0 +1,5 @@
+    called from a (err_runtime/reentrant_error_handler_second_error/input-E.grug:2:5)
+    called from cause_game_fn_error
+    called from b (err_runtime/reentrant_error_handler_second_error/input-E.grug:8:5)
+Runtime Error: cause_game_fn_error(): Example game function error
+8 $ cause_game_fn_error()

@@ -1,0 +1,4 @@
+export a()
+    t1: id = get_opponent() @2:26
+    local opponent: id = t1 @2:5
+    set_opponent(opponent) @3:5

@@ -1,0 +1,9 @@
+export a()
+    t1: string = r"ok/resource_duplicate/foo.txt" @2:5
+    draw(t1)
+    t2: string = r"ok/resource_duplicate/bar.txt" @3:5
+    draw(t2)
+    t3: string = r"ok/resource_duplicate/bar.txt" @4:5
+    draw(t3)
+    t4: string = r"ok/resource_duplicate/baz.txt" @5:5
+    draw(t4)

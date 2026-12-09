@@ -1,0 +1,63 @@
+export a(x: number)
+    t1: number = 0 @2:8
+    t2: bool = eq x t1
+    ifnot t2 goto L1
+    t3: bool = cause_game_fn_error() @3:9
+    goto L5 @2:8
+L1:
+    t4: number = 1 @4:15
+    t5: bool = eq x t4
+    ifnot t5 goto L2
+    t6: id = utils() @5:24
+    local utils: id = t6 @5:9
+    cause_game_fn_error(utils) @6:15
+    goto L5 @4:15
+L2:
+    t7: number = 2 @7:15
+    t8: bool = eq x t7
+    ifnot t8 goto L3
+    t9: bool = true @8:9
+    t10: bool = cause_game_fn_error_generic[bool](t9)
+    goto L5 @7:15
+L3:
+    t11: number = 3 @9:15
+    t12: bool = eq x t11
+    ifnot t12 goto L4
+    t13: id = utils() @10:24
+    local utils: id = t13 @10:9
+    t14: string = "hello" @11:15
+    t15: bool = cause_game_fn_error_generic[string](utils, t14)
+    goto L5 @9:15
+L4:
+    t16: number = 4 @13:9
+    t17: number = sub x t16
+    call_on_b_fn_number(t17)
+L5:
+
+export b(x: number)
+    t1: number = 0 @18:8
+    t2: bool = eq x t1
+    ifnot t2 goto L1
+    t3: bool = cause_game_fn_error() @19:9
+    goto L4 @18:8
+L1:
+    t4: number = 1 @20:15
+    t5: bool = eq x t4
+    ifnot t5 goto L2
+    t6: id = utils() @21:24
+    local utils: id = t6 @21:9
+    cause_game_fn_error(utils) @22:15
+    goto L4 @20:15
+L2:
+    t7: number = 2 @23:15
+    t8: bool = eq x t7
+    ifnot t8 goto L3
+    t9: bool = true @24:9
+    t10: bool = cause_game_fn_error_generic[bool](t9)
+    goto L4 @23:15
+L3:
+    t11: id = utils() @26:24
+    local utils: id = t11 @26:9
+    t12: string = "hello" @27:15
+    t13: bool = cause_game_fn_error_generic[string](utils, t12)
+L4:

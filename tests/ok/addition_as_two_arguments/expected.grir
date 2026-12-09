@@ -1,0 +1,8 @@
+export a()
+    t1: number = 1 @2:5
+    t2: number = 2
+    t3: number = add t1 t2
+    t4: number = 4
+    t5: number = 5
+    t6: number = add t4 t5
+    t7: number = max(t3, t6)

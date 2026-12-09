@@ -1,0 +1,16 @@
+t1: number = 1 @1:1
+member n: number = t1
+
+export a()
+    t1: number = n @5:5
+    t2: number = _foo() @5:20
+    t3: number = add t1 t2 @5:5
+    initialize(t3)
+
+helper _foo() number
+    t1: number = n @9:5
+    t2: number = 1
+    t3: number = add t1 t2
+    n = t3
+    t4: number = n @10:5
+    return t4

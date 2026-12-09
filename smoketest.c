@@ -36,9 +36,13 @@ static void (*p_grug_tests_run)(
 	struct grug_tests_options
 );
 
+// The fake library has no source positions, so it never passes a runtime error
+// text: `error_string` stays NULL and the harness skips the
+// expected_error.txt comparison with a printed notice.
 static void (*p_grug_tests_runtime_error_handler)(
 	const char *,
 	enum grug_runtime_error_type,
+	const char *,
 	const char *,
 	const char *
 );
@@ -110,6 +114,14 @@ static game_fn p_game_fn_pair_second;
 static const char *saved_grug_file_path;
 static const char *saved_on_fn_name;
 static const char *saved_mods_dir_path;
+
+// The mode tests are the only ones whose expected calls differ between the
+// two states, so the fake state remembers which one it is.
+struct smoke_state {
+	bool safe_mode;
+};
+static struct smoke_state safe_state = { true };
+static struct smoke_state unsafe_state = { false };
 
 static bool streq(const char *a, const char *b) {
 	return strcmp(a, b) == 0;
@@ -324,9 +336,27 @@ static void call_export_fn(struct grug_state* grug_state, struct grug_entity_id*
 	saved_on_fn_name = on_fn_name;
 
 	const char *path = saved_grug_file_path;
+	bool safe_mode = ((struct smoke_state*)grug_state)->safe_mode;
 
-	if (starts_with(path, "err_runtime/all/")) {
-		p_grug_tests_runtime_error_handler("Stack overflow, so check for accidental infinite recursion", GRUG_ON_FN_STACK_OVERFLOW, on_fn_name, path);
+	if (starts_with(path, "mode/time_limit/")) {
+		if (safe_mode) {
+			p_grug_tests_runtime_error_handler("Took longer than 100 milliseconds to run", GRUG_ON_FN_TIME_LIMIT_EXCEEDED, on_fn_name, path, NULL);
+		} else {
+			CALL(grug_state, say, grug_string("finished"));
+		}
+	} else if (starts_with(path, "mode/stack_overflow/")) {
+		if (safe_mode) {
+			p_grug_tests_runtime_error_handler("Stack overflow, so check for accidental infinite recursion", GRUG_ON_FN_STACK_OVERFLOW, on_fn_name, path, NULL);
+		} else {
+			CALL(grug_state, say, grug_string("finished"));
+		}
+	} else if (starts_with(path, "mode/game_fn_error/")) {
+		CALL_ARGLESS(grug_state, cause_game_fn_error);
+		if (!safe_mode) {
+			CALL(grug_state, say, grug_string("after the error"));
+		}
+	} else if (starts_with(path, "err_runtime/all/")) {
+		p_grug_tests_runtime_error_handler("Stack overflow, so check for accidental infinite recursion", GRUG_ON_FN_STACK_OVERFLOW, on_fn_name, path, NULL);
 	} else if (starts_with(path, "err_runtime/game_fn_error/")) {
 		if (streq(on_fn_name, "a")) {
 			if (args[0]._number == 0.0) {
@@ -386,13 +416,13 @@ static void call_export_fn(struct grug_state* grug_state, struct grug_entity_id*
 			CALL_ARGLESS(grug_state, cause_game_fn_error);
 		}
 	} else if (starts_with(path, "err_runtime/stack_overflow/")) {
-		p_grug_tests_runtime_error_handler("Stack overflow, so check for accidental infinite recursion", GRUG_ON_FN_STACK_OVERFLOW, on_fn_name, path);
+		p_grug_tests_runtime_error_handler("Stack overflow, so check for accidental infinite recursion", GRUG_ON_FN_STACK_OVERFLOW, on_fn_name, path, NULL);
 	} else if (starts_with(path, "err_runtime/time_limit_exceeded/")) {
-		p_grug_tests_runtime_error_handler("Took longer than 100 milliseconds to run", GRUG_ON_FN_TIME_LIMIT_EXCEEDED, on_fn_name, path);
+		p_grug_tests_runtime_error_handler("Took longer than 100 milliseconds to run", GRUG_ON_FN_TIME_LIMIT_EXCEEDED, on_fn_name, path, NULL);
 	} else if (starts_with(path, "err_runtime/time_limit_exceeded_exponential_calls/")) {
-		p_grug_tests_runtime_error_handler("Took longer than 100 milliseconds to run", GRUG_ON_FN_TIME_LIMIT_EXCEEDED, on_fn_name, path);
+		p_grug_tests_runtime_error_handler("Took longer than 100 milliseconds to run", GRUG_ON_FN_TIME_LIMIT_EXCEEDED, on_fn_name, path, NULL);
 	} else if (starts_with(path, "err_runtime/time_limit_exceeded_fibonacci/")) {
-		p_grug_tests_runtime_error_handler("Took longer than 100 milliseconds to run", GRUG_ON_FN_TIME_LIMIT_EXCEEDED, on_fn_name, path);
+		p_grug_tests_runtime_error_handler("Took longer than 100 milliseconds to run", GRUG_ON_FN_TIME_LIMIT_EXCEEDED, on_fn_name, path, NULL);
 	} else if (starts_with(path, "err_runtime/reentrant_error_handler/")) {
 		if (streq(on_fn_name, "a")) {
 			CALL_ARGLESS(grug_state, cause_game_fn_error);
@@ -900,6 +930,8 @@ static void call_export_fn(struct grug_state* grug_state, struct grug_entity_id*
 	} else if (starts_with(path, "ok/on_fn_overwriting_param/")) {
 		CALL(grug_state, initialize, grug_number(20.0));
 		CALL(grug_state, sin, grug_number(30));
+	} else if (starts_with(path, "ok/on_fn_parameter_named_like_a_temp/")) {
+		CALL(grug_state, initialize, grug_number(13.0));
 	} else if (starts_with(path, "ok/on_fn_passing_argument_to_helper_fn/")) {
 		CALL(grug_state, initialize, grug_number(42.0));
 	} else if (starts_with(path, "ok/on_fn_passing_magic_to_initialize/")) {
@@ -1193,6 +1225,42 @@ static bool grug_to_json(struct grug_state* grug_state, const char *input_grug_b
 	return false;
 }
 
+static bool grug_to_grir(struct grug_state* grug_state, const char *file_path, const char *input_grug_buffer, char *output_grir_buffer, size_t output_buffer_len) {
+	(void)grug_state;
+	(void)file_path;
+	(void)input_grug_buffer;
+
+	// Construct path to expected.grir by replacing filename in saved_grug_file_path
+	char expected_grir_path[1024] = {0};
+	size_t saved_path_len = strlen(saved_grug_file_path);
+	if (saved_path_len >= sizeof(expected_grir_path)) {
+		return true;
+	}
+	memcpy(expected_grir_path, saved_grug_file_path, saved_path_len + 1);
+
+	char *last_slash = strrchr(expected_grir_path, '/');
+	assert(last_slash);
+		*(last_slash + 1) = '\0';
+
+	const char *filename = "expected.grir";
+	size_t dir_len = strlen(expected_grir_path);
+	size_t file_len = strlen(filename);
+
+	if (dir_len + file_len >= sizeof(expected_grir_path)) {
+		return true;
+	}
+	memcpy(expected_grir_path + dir_len, filename, file_len + 1);
+
+	// Read the actual expected IR into the output buffer
+	size_t bytes_read = read_file(expected_grir_path, (uint8_t *)output_grir_buffer);
+	if (bytes_read >= output_buffer_len) {
+		return true;
+	}
+	output_grir_buffer[bytes_read] = '\0';
+
+	return false;
+}
+
 static bool json_to_grug(struct grug_state* grug_state, const char *input_json_buffer, char *output_grug_buffer, size_t output_buffer_len) {
 	(void)grug_state;
 	(void)input_json_buffer;
@@ -1209,7 +1277,7 @@ static bool json_to_grug(struct grug_state* grug_state, const char *input_json_b
 
 static void game_fn_error(struct grug_state* grug_state, const char *message) {
 	(void)grug_state;
-	p_grug_tests_runtime_error_handler(message, GRUG_ON_FN_GAME_FN_ERROR, saved_on_fn_name, saved_grug_file_path);
+	p_grug_tests_runtime_error_handler(message, GRUG_ON_FN_GAME_FN_ERROR, saved_on_fn_name, saved_grug_file_path, NULL);
 }
 
 static void* load_sym(void *h, const char *name) {
@@ -1245,7 +1313,7 @@ static void load_tests_library(void) {
 	#pragma GCC diagnostic push
 	#pragma GCC diagnostic ignored "-Wpedantic"
 	p_grug_tests_run                         = (void (*)(const char*, const char*, struct grug_state_vtable, struct grug_tests_options))load_sym(h, "grug_tests_run");
-	p_grug_tests_runtime_error_handler       = (void (*)(const char*, enum grug_runtime_error_type, const char*, const char*))load_sym(h, "grug_tests_runtime_error_handler");
+	p_grug_tests_runtime_error_handler       = (void (*)(const char*, enum grug_runtime_error_type, const char*, const char*, const char*))load_sym(h, "grug_tests_runtime_error_handler");
 	p_game_fn_nothing                        = (game_fn)load_sym(h, "game_fn_nothing");
 	p_game_fn_magic                          = (game_fn)load_sym(h, "game_fn_magic");
 	p_game_fn_d_double                       = (game_fn)load_sym(h, "game_fn_d_double");
@@ -1320,15 +1388,16 @@ static char* parse_mod_api(const char* mod_api_path) {
 	}
 }
 
+// The mode tests are the only ones whose expected calls differ between the
+// two states, so the fake state remembers which one it is.
 static struct grug_state* create_grug_state(const char* mod_api_path, const char* mods_dir, bool safe_mode) {
 	(void)(mod_api_path);
-	(void)safe_mode;
 	saved_mods_dir_path = mods_dir;
 	if (mods_dir && streq(mods_dir, ".grug_tmp_resource_reloading")) {
 		resource_reloading_update_count = 0;
 		updated_resource_paths_count = 0;
 	}
-	return (struct grug_state*)42;
+	return (struct grug_state*)(safe_mode ? &safe_state : &unsafe_state);
 }
 
 static void destroy_grug_state(struct grug_state* grug_state) {
@@ -1374,6 +1443,7 @@ int main(int argc, const char *argv[]) {
 			.get_updated_resources = get_updated_resources,
 			.call_export_fn = call_export_fn,
 			.grug_to_json = grug_to_json,
+			.grug_to_grir = grug_to_grir,
 			.json_to_grug = json_to_grug,
 			.game_fn_error = game_fn_error,
 		},

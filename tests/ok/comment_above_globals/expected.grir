@@ -1,0 +1,6 @@
+t1: number = 420 @2:1
+member uses: number = t1
+t2: number = 1337 @6:1
+member armor: number = t2
+t3: number = 100 @7:1
+member health: number = t3

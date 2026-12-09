@@ -1,0 +1,6 @@
+export a()
+    t1: number = default[number]() @2:26
+    t2: number = default[number]() @2:38
+    t3: number = add t1 t2 @2:5
+    t4: number = identity[number](t3) @2:17
+    local x: number = t4 @2:5

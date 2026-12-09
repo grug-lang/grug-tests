@@ -1,0 +1,12 @@
+export a()
+    t1: number = 2 @2:5
+    t2: number = 3
+    _foo(t1, t2)
+
+helper _foo(i: number, f: number)
+    t1: number = 20 @6:5
+    i = t1
+    initialize(i) @7:5
+    t2: number = 30 @9:5
+    f = t2
+    t3: number = sin(f) @10:5

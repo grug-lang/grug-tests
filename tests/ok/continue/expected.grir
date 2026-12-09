@@ -1,0 +1,15 @@
+export a()
+    t1: number = 0 @2:5
+    local i: number = t1
+L1:
+    t2: number = 2 @4:11
+    t3: bool = lt i t2
+    ifnot t3 goto L2
+    nothing() @5:9
+    t4: number = 1 @7:9
+    t5: number = add i t4
+    i = t5
+    goto L1 @9:9
+    nothing() @11:9
+    goto L1 @4:11
+L2:

@@ -1,0 +1,6 @@
+export a()
+L1:
+    t1: bool = true @2:11
+    ifnot t1 goto L2
+    goto L1
+L2:

@@ -1,0 +1,44 @@
+t1: number = 1 @1:1
+member g: number = t1
+
+export a()
+    t1: number = 1 @4:5
+    t2: number = 2
+    t3: number = 3
+    t4: number = 4
+    t5: number = 5
+    t6: number = 6
+    t7: number = 7
+    t8: number = 8
+    t9: number = 9
+    t10: number = 10
+    t11: number = 11
+    t12: number = 12
+    t13: number = 13
+    t14: number = 14
+    t15: number = 15
+    t16: number = 16
+    t17: number = 17
+    t18: number = 18
+    t19: number = 19
+    t20: number = 20
+    t21: number = 21
+    t22: number = 22
+    t23: number = 23
+    t24: number = 24
+    t25: number = 25
+    t26: number = 26
+    t27: number = 27
+    t28: number = 28
+    t29: number = 29
+    t30: number = 30
+    t31: string = "1"
+    t32: string = "2"
+    t33: string = "3"
+    t34: string = "4"
+    t35: string = "5"
+    _foo(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, t15, t16, t17, t18, t19, t20, t21, t22, t23, t24, t25, t26, t27, t28, t29, t30, t31, t32, t33, t34, t35)
+
+helper _foo(f1: number, f2: number, f3: number, f4: number, f5: number, f6: number, f7: number, f8: number, f9: number, f10: number, f11: number, f12: number, f13: number, f14: number, f15: number, f16: number, f17: number, f18: number, f19: number, f20: number, f21: number, f22: number, f23: number, f24: number, f25: number, f26: number, f27: number, f28: number, f29: number, f30: number, s1: string, s2: string, s3: string, s4: string, s5: string)
+    t1: number = g @8:5
+    offset_32_bit_string(f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12, f13, f14, f15, f16, f17, f18, f19, f20, f21, f22, f23, f24, f25, f26, f27, f28, f29, f30, s1, s2, s3, s4, s5, t1)

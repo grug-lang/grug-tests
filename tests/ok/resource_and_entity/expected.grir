@@ -1,0 +1,5 @@
+export a()
+    t1: string = r"ok/resource_and_entity/foo.txt" @2:5
+    draw(t1)
+    t2: string = e"ok:foo" @3:5
+    spawn(t2)

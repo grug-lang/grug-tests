@@ -1,0 +1,8 @@
+export a()
+    nothing() @2:5
+
+export b()
+    nothing() @6:5
+
+export c()
+    nothing() @10:5

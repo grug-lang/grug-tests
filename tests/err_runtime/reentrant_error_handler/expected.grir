@@ -1,0 +1,8 @@
+export a()
+    t1: bool = cause_game_fn_error() @2:5
+    nothing() @3:5
+
+export b()
+    nothing() @7:5
+    t1: string = "b" @8:5
+    say(t1)

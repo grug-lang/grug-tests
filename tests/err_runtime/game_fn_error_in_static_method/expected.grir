@@ -1,0 +1,2 @@
+export a()
+    t1: bool = fail() @2:11

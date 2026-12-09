@@ -1,0 +1,2 @@
+t1: string = default[string]() @1:13
+member x: string = t1 @1:1

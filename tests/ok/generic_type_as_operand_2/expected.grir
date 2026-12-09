@@ -1,0 +1,8 @@
+export a()
+    t1: bool = true @2:5
+    t2: id = box[bool](t1) @2:20
+    local x: id = t2 @2:5
+    t3: bool = get[bool](x) @3:30
+    t4: bool = not t3 @3:5
+    t5: id = box[bool](t4) @3:20
+    local y: id = t5 @3:5

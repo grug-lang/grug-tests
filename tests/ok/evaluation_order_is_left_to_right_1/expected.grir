@@ -1,0 +1,5 @@
+export a()
+    t1: number = eval_order_1() @3:16
+    t2: number = eval_order_2() @3:33
+    t3: number = add t1 t2 @3:5
+    initialize(t3)

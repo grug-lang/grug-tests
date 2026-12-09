@@ -1,0 +1,4 @@
+export a()
+    nothing() @2:5
+    return @3:5
+    nothing() @4:5

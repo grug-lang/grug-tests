@@ -1,0 +1,4 @@
+export a()
+    t1: number = 1 @2:5
+    t2: number = 2
+    specialized[number, number](t1, t2)

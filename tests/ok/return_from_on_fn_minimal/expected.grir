@@ -1,0 +1,2 @@
+export a()
+    return @2:5

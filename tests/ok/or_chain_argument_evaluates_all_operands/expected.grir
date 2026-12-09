@@ -1,0 +1,31 @@
+export a()
+    t1: number = 1 @2:5
+    t2: number = 21
+    t3: bool = get_false() @2:19
+    if t3 goto L1 @2:5
+    t5: bool = get_false() @2:34
+    if t5 goto L1 @2:5
+    t4: bool = false
+    goto L2
+L1:
+    t4: bool = true
+L2:
+    if t4 goto L3
+    t7: bool = true
+    if t7 goto L3
+    t6: bool = false
+    goto L4
+L3:
+    t6: bool = true
+L4:
+    t8: number = 2
+    t9: number = 3
+    t10: number = 4
+    t11: bool = false
+    t12: number = 1337
+    t13: number = 5
+    t14: number = 6
+    t15: number = 7
+    t16: number = 8
+    t17: string = "foo"
+    mega(t1, t2, t6, t8, t9, t10, t11, t12, t13, t14, t15, t16, me, t17)

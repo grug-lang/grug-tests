@@ -1,0 +1,5 @@
+export a()
+    t1: number = 3 @2:5
+    t2: number = 2
+    t3: bool = gt t1 t2
+    initialize_bool(t3)

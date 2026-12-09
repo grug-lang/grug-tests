@@ -1,0 +1,6 @@
+export a(x: number)
+    t1: number = 42 @2:5
+    _foo(t1)
+
+helper _foo(x: number)
+    nothing() @6:5

@@ -930,6 +930,8 @@ static void call_export_fn(struct grug_state* grug_state, struct grug_entity_id*
 	} else if (starts_with(path, "ok/on_fn_overwriting_param/")) {
 		CALL(grug_state, initialize, grug_number(20.0));
 		CALL(grug_state, sin, grug_number(30));
+	} else if (starts_with(path, "ok/on_fn_parameter_named_like_a_temp/")) {
+		CALL(grug_state, initialize, grug_number(13.0));
 	} else if (starts_with(path, "ok/on_fn_passing_argument_to_helper_fn/")) {
 		CALL(grug_state, initialize, grug_number(42.0));
 	} else if (starts_with(path, "ok/on_fn_passing_magic_to_initialize/")) {

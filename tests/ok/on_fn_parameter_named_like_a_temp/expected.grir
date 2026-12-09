@@ -1,0 +1,10 @@
+export a()
+    t1: number = 12 @2:5
+    t2: number = _f(t1) @2:16
+    initialize(t2) @2:5
+
+helper _f(t1: number) number
+    t3: number = 1 @6:5
+    local t2: number = t3
+    t4: number = add t1 t2 @7:5
+    return t4

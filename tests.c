@@ -4898,6 +4898,14 @@ static void ok_on_fn_overwriting_param(struct grug_state* grug_state, struct gru
 	assert_number(game_fn_sin_x, 30.0);
 }
 
+static void ok_on_fn_parameter_named_like_a_temp(struct grug_state* grug_state, struct grug_entity_id* entity) {
+	assert_call_count(initialize, 0);
+	call_export_fn_argless(grug_state, entity, "a");
+	assert_call_count(initialize, 1);
+
+	assert_number(game_fn_initialize_x, 13.0);
+}
+
 static void ok_on_fn_passing_argument_to_helper_fn(struct grug_state* grug_state, struct grug_entity_id* entity) {
 	assert_call_count(initialize, 0);
 	call_export_fn_argless(grug_state, entity, "a");
@@ -6530,6 +6538,7 @@ static void add_ok_tests(void) {
 	ADD_TEST_OK(on_fn_calling_no_game_fn_but_with_addition, "D");
 	ADD_TEST_OK(on_fn_calling_no_game_fn_but_with_global, "D");
 	ADD_TEST_OK(on_fn_overwriting_param, "S");
+	ADD_TEST_OK(on_fn_parameter_named_like_a_temp, "D");
 	ADD_TEST_OK(on_fn_passing_argument_to_helper_fn, "D");
 	ADD_TEST_OK(on_fn_passing_magic_to_initialize, "D");
 	ADD_TEST_OK(on_fn_three, "J");
